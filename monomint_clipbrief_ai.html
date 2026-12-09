@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MonoMint ClipBrief — 멀티 무료 AI 요약 &amp; 할 일 정리</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --border: #dfe5ef;
+      --text: #182230;
+      --muted: #5c6b7f;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --ok: #15803d;
+      --ok-bg: #f0fdf4;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 820px) {
+      .grid { grid-template-columns: 1.15fr 0.85fr; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    textarea, input[type="password"], input[type="text"] {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: #fff;
+    }
+    textarea {
+      min-height: 210px;
+      resize: vertical;
+    }
+    textarea:focus, input:focus {
+      outline: 2px solid #bfdbfe;
+      border-color: var(--primary);
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 10px;
+    }
+    .space-between {
+      justify-content: space-between;
+    }
+    button {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #f8fafc; }
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    button.primary:hover { background: var(--primary-hover); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .status {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      display: none;
+    }
+    .status.ok { display: block; background: var(--ok-bg); color: var(--ok); border: 1px solid #bbf7d0; }
+    .status.warn { display: block; background: var(--warn-bg); color: var(--warn); border: 1px solid #fde68a; }
+    details.keys {
+      margin-top: 14px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+    details.keys summary {
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .key-field {
+      margin-top: 10px;
+    }
+    .key-field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--muted);
+    }
+    .section-block {
+      margin-bottom: 14px;
+    }
+    .section-block h3 {
+      margin: 0 0 6px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    ul.clean {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.92rem;
+    }
+    ul.clean li { margin-bottom: 5px; }
+    .todo-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .todo-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.92rem;
+    }
+    .todo-list li:last-child { border-bottom: none; }
+    .todo-list li.done span {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    pre#jsonPreview {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      overflow-x: auto;
+      max-height: 160px;
+      margin: 8px 0 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>MonoMint ClipBrief</h1>
+        <p class="subtitle">by MonoMint Lab · 무료 AI 자동 전환 요약 &amp; 할 일 정리 · 피클 연동</p>
+      </div>
+      <span class="badge" id="activeProviderBadge">대기 중 · 데모/멀티 AI</span>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>
+          <span>1. 원문 입력</span>
+          <span class="meta" id="tokenEstimate">예상 ~0 토큰</span>
+        </h2>
+        <textarea id="sourceInput" aria-label="요약할 텍스트 입력" placeholder="긴 글, 기사, 회의록, 피클 작업 내용 등을 붙여넣으세요."></textarea>
+
+        <div class="row space-between">
+          <label class="meta">
+            <input type="checkbox" id="compressToggle" checked />
+            중복 공백·빈 줄 압축 (글자 수 절약)
+          </label>
+          <div class="row" style="margin-top:0;">
+            <button type="button" id="sampleBtn">예시 넣기</button>
+            <button type="button" id="clearBtn">지우기</button>
+            <button type="button" class="primary" id="runBtn">요약 · 할 일 추출</button>
+          </div>
+        </div>
+
+        <div id="statusBox" class="status"></div>
+
+        <details class="keys">
+          <summary>무료 AI API 키 설정 (내 브라우저에만 저장 · 미입력 시 맛보기 모드)</summary>
+          <div class="key-field">
+            <label for="geminiKey">1순위: Google AI Studio (Gemini 2.5 Flash)</label>
+            <input type="password" id="geminiKey" placeholder="AIza..." autocomplete="off" />
+          </div>
+          <div class="key-field">
+            <label for="groqKey">2순위 자동 전환: GroqCloud (Llama 3.1 8B)</label>
+            <input type="password" id="groqKey" placeholder="gsk_..." autocomplete="off" />
+          </div>
+          <div class="key-field">
+            <label for="openrouterKey">3순위 자동 전환: OpenRouter (무료 모델)</label>
+            <input type="password" id="openrouterKey" placeholder="sk-or-v1-..." autocomplete="off" />
+          </div>
+          <div class="row">
+            <button type="button" id="saveKeysBtn">키 로컬 저장</button>
+            <span class="meta" id="keySavedMsg"></span>
+          </div>
+        </details>
+      </section>
+
+      <section class="card">
+        <h2>
+          <span>2. 추출 결과 &amp; 연동 복사</span>
+          <span class="meta" id="usedModelLabel"></span>
+        </h2>
+
+        <div class="section-block">
+          <h3>3줄 핵심 요약</h3>
+          <ul class="clean" id="summaryList">
+            <li class="meta">아직 추출된 요약이 없습니다.</li>
+          </ul>
+        </div>
+
+        <div class="section-block">
+          <h3>실행 할 일 (To-Do)</h3>
+          <ul class="todo-list" id="todoList">
+            <li class="meta">추출된 할 일이 여기에 체크리스트로 표시됩니다.</li>
+          </ul>
+        </div>
+
+        <div class="row">
+          <button type="button" id="copyMdBtn">정리본 복사</button>
+          <button type="button" id="copyJsonBtn">데이터 복사</button>
+          <button type="button" id="copyPickleBtn">피클 전달문 복사</button>
+        </div>
+
+        <pre id="jsonPreview">{}</pre>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      gemini: "monomint_clipbrief_gemini",
+      groq: "monomint_clipbrief_groq",
+      openrouter: "monomint_clipbrief_openrouter",
+      lastResult: "monomint_clipbrief_last"
+    };
+
+    const $ = (id) => document.getElementById(id);
+    let currentData = { summary: [], todos: [], provider: "none" };
+
+    function compressText(raw) {
+      return raw.replace(/\r\n/g, "\n").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+    }
+
+    function updateTokenEstimate() {
+      const text = $("compressToggle").checked ? compressText($("sourceInput").value) : $("sourceInput").value;
+      const est = Math.ceil(text.length / 3);
+      $("tokenEstimate").textContent = `예상 ~${est.toLocaleString()} 토큰 (${text.length}자)`;
+    }
+
+    function showStatus(msg, type = "ok") {
+      const box = $("statusBox");
+      box.textContent = msg;
+      box.className = `status ${type}`;
+    }
+
+    function buildPrompt(text) {
+      return `다음 텍스트를 분석해 반드시 JSON으로만 답하세요. 마크다운 코드펜스 없이 순수 JSON만 출력하세요.\n형식: {"summary":["요약1","요약2","요약3"],"todos":["실행할일1","실행할일2"]}\n\n원문:\n${text.slice(0, 6000)}`;
+    }
+
+    function parseJsonResponse(rawText) {
+      const cleaned = rawText.replace(/```json|```/gi, "").trim();
+      const start = cleaned.indexOf("{");
+      const end = cleaned.lastIndexOf("}");
+      if (start === -1 || end === -1) throw new Error("형식 오류");
+      const parsed = JSON.parse(cleaned.slice(start, end + 1));
+      return {
+        summary: Array.isArray(parsed.summary) ? parsed.summary.slice(0, 3) : [],
+        todos: Array.isArray(parsed.todos) ? parsed.todos.slice(0, 6) : []
+      };
+    }
+
+    async function callGemini(key, prompt) {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.2, maxOutputTokens: 512 }
+        })
+      });
+      if (!res.ok) throw new Error(`Gemini 오류 ${res.status}`);
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      return { ...parseJsonResponse(text), provider: "Gemini 2.5 Flash" };
+    }
+
+    async function callOpenAICompat(url, key, model, providerName, prompt, extraHeaders = {}) {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${key}`,
+          ...extraHeaders
+        },
+        body: JSON.stringify({
+          model,
+          messages: [{ role: "user", content: prompt }],
+          temperature: 0.2,
+          max_tokens: 512
+        })
+      });
+      if (!res.ok) throw new Error(`${providerName} 오류 ${res.status}`);
+      const data = await res.json();
+      const text = data?.choices?.[0]?.message?.content || "";
+      return { ...parseJsonResponse(text), provider: providerName };
+    }
+
+    function runDemoFallback(text) {
+      const lines = text.split(/\n+/).map((s) => s.trim()).filter(Boolean);
+      const sentences = text.split(/(?<=[.!?다요])\s+/).map((s) => s.trim()).filter((s) => s.length > 8);
+      const summary = (sentences.length ? sentences : lines).slice(0, 3);
+      const actionKeywords = /(해야|필요|확인|작성|수정|배포|발급|연동|테스트|완료|진행)/;
+      const todos = lines.filter((l) => actionKeywords.test(l)).slice(0, 4);
+      if (!todos.length && summary.length) todos.push(`핵심 내용 검토: ${summary[0].slice(0, 32)}...`);
+      return { summary, todos, provider: "맛보기 모드 (키 미설정)" };
+    }
+
+    async function executeWithFallback(text) {
+      const prompt = buildPrompt(text);
+      const providers = [
+        { name: "Gemini", key: $("geminiKey").value.trim(), fn: () => callGemini($("geminiKey").value.trim(), prompt) },
+        { name: "Groq", key: $("groqKey").value.trim(), fn: () => callOpenAICompat("https://api.groq.com/openai/v1/chat/completions", $("groqKey").value.trim(), "llama-3.1-8b-instant", "Groq (Llama 3.1 8B)", prompt) },
+        { name: "OpenRouter", key: $("openrouterKey").value.trim(), fn: () => callOpenAICompat("https://openrouter.ai/api/v1/chat/completions", $("openrouterKey").value.trim(), "openrouter/free", "OpenRouter (무료)", prompt, { "HTTP-Referer": location.href }) }
+      ].filter((p) => p.key.length > 0);
+
+      if (!providers.length) {
+        return { result: runDemoFallback(text), logs: ["등록된 API 키가 없어 맛보기 모드로 정리했습니다."] };
+      }
+
+      const logs = [];
+      for (const p of providers) {
+        try {
+          const result = await p.fn();
+          return { result, logs };
+        } catch (err) {
+          logs.push(`${p.name} 실패 → 다음 무료 AI로 전환`);
+        }
+      }
+      return { result: runDemoFallback(text), logs: [...logs, "모든 AI 한도 초과로 맛보기 모드 전환"] };
+    }
+
+    function renderResult(data) {
+      currentData = data;
+      $("usedModelLabel").textContent = data.provider || "";
+      $("activeProviderBadge").textContent = data.provider || "완료";
+
+      const sList = $("summaryList");
+      sList.innerHTML = "";
+      (data.summary.length ? data.summary : ["요약 결과가 없습니다."]).forEach((item) => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        sList.appendChild(li);
+      });
+
+      const tList = $("todoList");
+      tList.innerHTML = "";
+      (data.todos.length ? data.todos : ["추출된 할 일이 없습니다."]).forEach((todo, idx) => {
+        const li = document.createElement("li");
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.id = `todo_${idx}`;
+        const span = document.createElement("span");
+        span.textContent = todo;
+        cb.addEventListener("change", () => li.classList.toggle("done", cb.checked));
+        li.append(cb, span);
+        tList.appendChild(li);
+      });
+
+      $("jsonPreview").textContent = JSON.stringify({
+        source: "MonoMint.ClipBrief",
+        provider: data.provider,
+        summary: data.summary,
+        todos: data.todos
+      }, null, 2);
+
+      localStorage.setItem(STORAGE_KEYS.lastResult, JSON.stringify(data));
+    }
+
+    async function copyText(text, label) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showStatus(`${label} 복사 완료`, "ok");
+      } catch {
+        showStatus("복사 권한이 차단되어 있습니다.", "warn");
+      }
+    }
+
+    function init() {
+      $("geminiKey").value = localStorage.getItem(STORAGE_KEYS.gemini) || "";
+      $("groqKey").value = localStorage.getItem(STORAGE_KEYS.groq) || "";
+      $("openrouterKey").value = localStorage.getItem(STORAGE_KEYS.openrouter) || "";
+
+      const saved = localStorage.getItem(STORAGE_KEYS.lastResult);
+      if (saved) {
+        try { renderResult(JSON.parse(saved)); } catch {}
+      }
+
+      const params = new URLSearchParams(location.search);
+      const qText = params.get("text");
+      if (qText) $("sourceInput").value = qText;
+      updateTokenEstimate();
+    }
+
+    $("sourceInput").addEventListener("input", updateTokenEstimate);
+    $("compressToggle").addEventListener("change", updateTokenEstimate);
+
+    $("saveKeysBtn").addEventListener("click", () => {
+      localStorage.setItem(STORAGE_KEYS.gemini, $("geminiKey").value.trim());
+      localStorage.setItem(STORAGE_KEYS.groq, $("groqKey").value.trim());
+      localStorage.setItem(STORAGE_KEYS.openrouter, $("openrouterKey").value.trim());
+      $("keySavedMsg").textContent = "내 브라우저에 저장 완료";
+    });
+
+    $("sampleBtn").addEventListener("click", () => {
+      $("sourceInput").value = "오늘 모노민트랩 회의에서는 무료 AI 사용량 제한 문제를 해결하기 위해 Gemini, Groq, OpenRouter 3곳을 자동 전환해 쓰기로 했다.\n이번 주까지 GitHub 웹 주소 연결을 완료해야 하고, 피클 앱에서 바로 접속할 수 있도록 연동 테스트도 진행해야 한다.";
+      updateTokenEstimate();
+    });
+
+    $("clearBtn").addEventListener("click", () => {
+      $("sourceInput").value = "";
+      updateTokenEstimate();
+    });
+
+    $("runBtn").addEventListener("click", async () => {
+      const raw = $("sourceInput").value.trim();
+      if (!raw) {
+        showStatus("요약할 원문을 먼저 입력해 주세요.", "warn");
+        return;
+      }
+      const input = $("compressToggle").checked ? compressText(raw) : raw;
+      $("runBtn").disabled = true;
+      showStatus("무료 AI로 정리 중...", "ok");
+      try {
+        const { result, logs } = await executeWithFallback(input);
+        renderResult(result);
+        showStatus(logs.length ? logs.join(" | ") : `${result.provider} 처리 완료`, logs.length ? "warn" : "ok");
+      } finally {
+        $("runBtn").disabled = false;
+      }
+    });
+
+    $("copyMdBtn").addEventListener("click", () => {
+      const md = [
+        "## 요약",
+        ...currentData.summary.map((s) => `- ${s}`),
+        "",
+        "## 할 일",
+        ...currentData.todos.map((t) => `- [ ] ${t}`)
+      ].join("\n");
+      copyText(md, "정리본");
+    });
+
+    $("copyJsonBtn").addEventListener("click", () => {
+      copyText($("jsonPreview").textContent, "데이터");
+    });
+
+    $("copyPickleBtn").addEventListener("click", () => {
+      const prompt = `아래 요약과 할 일을 바탕으로 우선순위가 높은 작업부터 순서대로 정리해 실행 계획을 잡아줘.\n\n[요약]\n${currentData.summary.map((s) => `- ${s}`).join("\n")}\n\n[할 일]\n${currentData.todos.map((t) => `- ${t}`).join("\n")}`;
+      copyText(prompt, "피클 전달문");
+    });
+
+    init();
+  </script>
+</body>
+</html>
