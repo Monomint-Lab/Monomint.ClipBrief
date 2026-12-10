@@ -266,6 +266,7 @@ h3.sect{margin:0 0 6px;font-size:0.98rem;font-weight:800;line-height:1.45;letter
 @media (min-width:520px){.grid2{grid-template-columns:1fr 1fr}}
 .grid-hours{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid-hours .field-label{font-size:11.5px}
+.field--chips .chips{margin-top:9px}
 .field{display:flex;flex-direction:column;gap:7px;min-width:0}
 .field > .field-label,.field-label{font-size:12px;font-weight:700;color:var(--mm-soft);display:flex;align-items:center;justify-content:space-between;gap:8px}
 .field-label small{font-weight:400;color:var(--mm-dim);font-size:11px}
@@ -297,7 +298,7 @@ h3.sect{margin:0 0 6px;font-size:0.98rem;font-weight:800;line-height:1.45;letter
 .chips button[aria-pressed="true"]{color:var(--mm-mint-ink);background:var(--mm-mint);border-color:var(--mm-mint)}
 .chips--5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .chips--5 li{display:flex}
-.chips--5 button{flex:1;padding:0}
+.chips--5 button{flex:1;padding:0;font-size:11.5px}
 
 .check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:13px;color:var(--mm-soft);cursor:pointer;margin-top:2px}
 .check input{appearance:none;-webkit-appearance:none;width:20px;height:20px;flex:0 0 auto;margin:0;
@@ -546,9 +547,6 @@ h3.sect{margin:0 0 6px;font-size:0.98rem;font-weight:800;line-height:1.45;letter
             <button type="button" id="unitHourly" aria-pressed="false">시급 직접</button>
           </div>
         </div>
-      </div>
-
-      <div class="grid2" style="margin-top:12px">
         <label class="field" id="fieldPay">
           <span class="field-label">1인 평균 연봉</span>
           <span class="input-wrap">
@@ -563,16 +561,18 @@ h3.sect{margin:0 0 6px;font-size:0.98rem;font-weight:800;line-height:1.45;letter
             <i class="unit">원</i>
           </span>
         </label>
+        <div class="field field--chips">
+          <span class="field-label">참석자 수 빠른 선택</span>
+          <ul class="chips chips--5" id="peopleChips" aria-label="참석자 수 빠른 선택">
+            <li><button type="button" data-people="2">2명</button></li>
+            <li><button type="button" data-people="3">3명</button></li>
+            <li><button type="button" data-people="5">5명</button></li>
+            <li><button type="button" data-people="8">8명</button></li>
+            <li><button type="button" data-people="12">12명</button></li>
+          </ul>
+        </div>
       </div>
       <p class="field-hint" id="peopleHint" style="margin-top:8px">연봉은 세전 기준, 시급은 연봉 ÷ 12 ÷ 209시간으로 환산합니다.</p>
-
-      <ul class="chips chips--5" id="peopleChips" aria-label="참석자 수 빠른 선택" style="margin-top:10px">
-        <li><button type="button" data-people="2">2명</button></li>
-        <li><button type="button" data-people="3">3명</button></li>
-        <li><button type="button" data-people="5">5명</button></li>
-        <li><button type="button" data-people="8">8명</button></li>
-        <li><button type="button" data-people="12">12명</button></li>
-      </ul>
 
       <div class="meter">
         <p class="meter-label">지금까지 이 회의에 쓴 돈</p>
