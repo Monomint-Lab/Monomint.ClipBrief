@@ -1303,6 +1303,19 @@ h3.sect{margin:0 0 6px;font-size:0.98rem;font-weight:800;line-height:1.45;letter
     if (!opts || !opts.silent) { syncHash(); }
   }
 
+  function syncPeopleChips() {
+    var v = String(Math.round(clamp(num(el.people.value, 5), 1, 500)));
+    document.querySelectorAll('[data-people]').forEach(function (x) {
+      x.setAttribute('aria-pressed', String(x.getAttribute('data-people') === v));
+    });
+  }
+  function syncItemChips() {
+    var v = String(clamp(num(el.item.value, 0), 0, 100000000));
+    document.querySelectorAll('[data-amount]').forEach(function (x) {
+      x.setAttribute('aria-pressed', String(x.getAttribute('data-amount') === v));
+    });
+  }
+
   function setUnit(unit) {
     state.cost.unit = unit;
     var annual = unit === 'annual';
@@ -1351,9 +1364,7 @@ h3.sect{margin:0 0 6px;font-size:0.98rem;font-weight:800;line-height:1.45;letter
   document.querySelectorAll('[data-people]').forEach(function (b) {
     b.addEventListener('click', function () {
       el.people.value = b.getAttribute('data-people');
-      document.querySelectorAll('[data-people]').forEach(function (x) {
-        x.setAttribute('aria-pressed', String(x === b));
-      });
+      syncPeopleChips();
       paintCost(); save(); syncHash();
     });
   });
@@ -1362,16 +1373,22 @@ h3.sect{margin:0 0 6px;font-size:0.98rem;font-weight:800;line-height:1.45;letter
     var b = ev.target.closest('[data-amount]');
     if (!b) { return; }
     el.item.value = b.getAttribute('data-amount');
-    el.itemChips.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    syncItemChips();
     paintWage(); save(); syncHash();
   });
 
   ['people', 'pay', 'hourly'].forEach(function (id) {
-    el[id].addEventListener('input', function () { paintCost(); save(); });
+    el[id].addEventListener('input', function () {
+      if (id === 'people') { syncPeopleChips(); }
+      paintCost(); save();
+    });
     el[id].addEventListener('change', syncHash);
   });
   ['sal', 'net', 'hw', 'ot', 'cm', 'pr', 'item'].forEach(function (id) {
-    el[id].addEventListener('input', function () { paintWage(); save(); });
+    el[id].addEventListener('input', function () {
+      if (id === 'item') { syncItemChips(); }
+      paintWage(); save();
+    });
     el[id].addEventListener('change', syncHash);
   });
   el.lunch.addEventListener('change', function () { paintWage(); save(); syncHash(); });
@@ -1405,12 +1422,8 @@ h3.sect{margin:0 0 6px;font-size:0.98rem;font-weight:800;line-height:1.45;letter
   if (!fromHash) { syncHash(); }
 
   // 첫 화면 기본값이 칩과 어긋나지 않게
-  document.querySelectorAll('[data-people]').forEach(function (x) {
-    x.setAttribute('aria-pressed', String(x.getAttribute('data-people') === String(num(el.people.value, 5))));
-  });
-  document.querySelectorAll('[data-amount]').forEach(function (x) {
-    x.setAttribute('aria-pressed', String(x.getAttribute('data-amount') === String(num(el.item.value, 0))));
-  });
+  syncPeopleChips();
+  syncItemChips();
 
   track('app_ready', { app: 'clipbrief-cost-timer', mode: state.mode });
 })();
