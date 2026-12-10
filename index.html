@@ -207,6 +207,13 @@
       margin: 8px 0 0;
     }
   </style>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-8SMM61311W"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-8SMM61311W');
+  </script>
 </head>
 <body>
   <div class="wrap">
@@ -243,11 +250,11 @@
         <details class="keys">
           <summary>무료 AI API 키 설정 (내 브라우저에만 저장 · 미입력 시 맛보기 모드)</summary>
           <div class="key-field">
-            <label for="geminiKey">1순위: Google AI Studio (Gemini 2.5 Flash)</label>
+            <label for="geminiKey">1순위: Google AI Studio (Gemini 3.8 Flash)</label>
             <input type="password" id="geminiKey" placeholder="AIza..." autocomplete="off" />
           </div>
           <div class="key-field">
-            <label for="groqKey">2순위 자동 전환: GroqCloud (Llama 3.1 8B)</label>
+            <label for="groqKey">2순위 자동 전환: GroqCloud (GPT-OSS 20B)</label>
             <input type="password" id="groqKey" placeholder="gsk_..." autocomplete="off" />
           </div>
           <div class="key-field">
@@ -336,7 +343,7 @@
     }
 
     async function callGemini(key, prompt) {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(key)}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -347,7 +354,7 @@
       if (!res.ok) throw new Error(`Gemini 오류 ${res.status}`);
       const data = await res.json();
       const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-      return { ...parseJsonResponse(text), provider: "Gemini 2.5 Flash" };
+      return { ...parseJsonResponse(text), provider: "Gemini 3.8 Flash" };
     }
 
     async function callOpenAICompat(url, key, model, providerName, prompt, extraHeaders = {}) {
@@ -385,7 +392,7 @@
       const prompt = buildPrompt(text);
       const providers = [
         { name: "Gemini", key: $("geminiKey").value.trim(), fn: () => callGemini($("geminiKey").value.trim(), prompt) },
-        { name: "Groq", key: $("groqKey").value.trim(), fn: () => callOpenAICompat("https://api.groq.com/openai/v1/chat/completions", $("groqKey").value.trim(), "llama-3.1-8b-instant", "Groq (Llama 3.1 8B)", prompt) },
+        { name: "Groq", key: $("groqKey").value.trim(), fn: () => callOpenAICompat("https://api.groq.com/openai/v1/chat/completions", $("groqKey").value.trim(), "openai/gpt-oss-20b", "Groq (GPT-OSS 20B)", prompt) },
         { name: "OpenRouter", key: $("openrouterKey").value.trim(), fn: () => callOpenAICompat("https://openrouter.ai/api/v1/chat/completions", $("openrouterKey").value.trim(), "openrouter/free", "OpenRouter (무료)", prompt, { "HTTP-Referer": location.href }) }
       ].filter((p) => p.key.length > 0);
 
