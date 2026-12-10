@@ -357,6 +357,17 @@
       return { ...parseJsonResponse(text), provider: "Gemini 3.8 Flash" };
     }
 
+        async function callMonomintProxy(prompt) {
+      const r = await fetch("https://monomint-ai-proxy.monomint-lab.workers.dev", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt })
+      });
+      if (!r.ok) throw new Error(`공용 AI 오류(${r.status})`);
+      const d = await r.json();
+      return d.text || "";
+    }
+
     async function callOpenAICompat(url, key, model, providerName, prompt, extraHeaders = {}) {
       const res = await fetch(url, {
         method: "POST",
@@ -394,7 +405,7 @@
         { name: "Gemini", key: $("geminiKey").value.trim(), fn: () => callGemini($("geminiKey").value.trim(), prompt) },
         { name: "Groq", key: $("groqKey").value.trim(), fn: () => callOpenAICompat("https://api.groq.com/openai/v1/chat/completions", $("groqKey").value.trim(), "openai/gpt-oss-20b", "Groq (GPT-OSS 20B)", prompt) },
         { name: "OpenRouter", key: $("openrouterKey").value.trim(), fn: () => callOpenAICompat("https://openrouter.ai/api/v1/chat/completions", $("openrouterKey").value.trim(), "openrouter/free", "OpenRouter (무료)", prompt, { "HTTP-Referer": location.href }) }
-      ].filter((p) => p.key.length > 0);
+      ].filter((p) => p.key.length > 0).concat([{ name: "MonoMint 공용 AI", key: "proxy", fn: async () => ({ ...parseJsonResponse(await callMonomintProxy(prompt)), provider: "MonoMint 공용 AI" }) }]);
 
       if (!providers.length) {
         return { result: runDemoFallback(text), logs: ["등록된 API 키가 없어 맛보기 모드로 정리했습니다."] };
