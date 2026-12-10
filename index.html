@@ -1341,6 +1341,15 @@ h3.sect{margin:0 0 6px;font-size:0.98rem;font-weight:800;line-height:1.45;letter
   }
 
   /* ---------------- wire up ---------------- */
+  // 가이드 앵커는 상태 해시(#mode=...)를 지우지 않도록 스크롤로 처리
+  document.querySelectorAll('a.mm-navlink[href="#guide"]').forEach(function (a) {
+    a.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.getElementById('guide').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    });
+  });
+
   el.tabCost.addEventListener('click', function () { setMode('cost'); track('mode_switch', { mode: 'cost' }); });
   el.tabWage.addEventListener('click', function () { setMode('wage'); track('mode_switch', { mode: 'wage' }); });
   el.unitAnnual.addEventListener('click', function () { setUnit('annual'); syncHash(); save(); });
