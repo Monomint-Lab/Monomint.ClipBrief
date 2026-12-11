@@ -1226,6 +1226,22 @@ h1 em{font-style:normal;color:var(--mm-mint)}
       track('share_kakao_live');
     });
   }
+  if (el.shareLinkBtn) {
+    var shareSmsBtn = document.createElement('button');
+    shareSmsBtn.type = 'button';
+    shareSmsBtn.id = 'shareSmsBtn';
+    shareSmsBtn.style.cssText = 'flex:1;min-width:140px;min-height:44px;background:rgba(255,255,255,0.06);color:#f4f6f8;border:1px solid rgba(255,255,255,0.12);border-radius:6px;font-weight:700;cursor:pointer;';
+    shareSmsBtn.textContent = '문자 메시지 공유';
+    if (el.shareLinkBtn.parentNode) {
+      el.shareLinkBtn.parentNode.insertBefore(shareSmsBtn, el.shareLinkBtn.nextSibling);
+    }
+    shareSmsBtn.addEventListener('click', function () {
+      var costText = el.costValue ? el.costValue.textContent : '0원';
+      var text = '이 회의 얼마짜리? 현재 누적 비용: ' + costText + ' ' + window.location.href;
+      window.location.href = 'sms:?body=' + encodeURIComponent(text);
+      track('share_sms');
+    });
+  }
 
   /* ---------------- salary estimate (2026 rates) ---------------- */
   function trunc10(v) { return Math.floor((v + 1e-7) / 10) * 10; }
