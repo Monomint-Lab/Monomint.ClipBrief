@@ -1270,7 +1270,7 @@ h1 em{font-style:normal;color:var(--mm-mint)}
     costCopyBtn.type = 'button';
     costCopyBtn.id = 'costCopyBtn';
     costCopyBtn.style.cssText = 'flex:1;min-width:140px;min-height:44px;background:rgba(56,242,199,0.15);color:#38f2c7;border:1px solid rgba(56,242,199,0.3);border-radius:6px;font-weight:700;cursor:pointer;';
-    costCopyBtn.textContent = '비용 복사';
+    costCopyBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px"><polyline points="20 6 9 17 4 12"></polyline></svg>비용 복사';
     if (el.shareLinkBtn.parentNode) {
       el.shareLinkBtn.parentNode.insertBefore(costCopyBtn, el.shareLinkBtn);
     }
