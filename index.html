@@ -1257,8 +1257,9 @@ h1 em{font-style:normal;color:var(--mm-mint)}
     }
     shareTwBtn.addEventListener('click', function () {
       var costText = el.costValue ? el.costValue.textContent : '0원';
+      var wageText = el.realHourly ? el.realHourly.textContent : '0원';
       var url = window.location.href;
-      var text = '이 회의 얼마짜리? 현재 누적 비용: ' + costText;
+      var text = '이 회의 얼마짜리? 현재 누적 비용: ' + costText + ' | 내 진짜 시급: ' + wageText;
       var twUrl = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url);
       window.open(twUrl, '_blank');
       track('share_twitter');
