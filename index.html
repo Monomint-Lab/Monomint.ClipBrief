@@ -106,6 +106,8 @@
 }
 </script>
 
+<!-- Google Analytics 4 (G-SLP33NQ8TS): anonymous page views and tool events only.
+     Salary, net pay and meeting inputs are never sent — events carry the mode only. -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-SLP33NQ8TS"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -115,9 +117,14 @@
 </script>
 
 <style>
+/* ============================================================
+   MonoMint ClipBrief — meeting cost timer / real hourly wage
+   Tokens follow DESIGN.md (one mint accent, hairlines, system fonts)
+   ============================================================ */
 :root{
   --mm-bg:#060809;
   --mm-bg-2:#0b0f10;
+  --mm-surface:#0d1213;
   --mm-ink:#f0f4f2;
   --mm-dim:#7f8a87;
   --mm-soft:#b6c1be;
@@ -129,164 +136,1546 @@
   --mm-line:rgba(255,255,255,.085);
   --mm-line-2:rgba(255,255,255,.15);
   --mm-card:linear-gradient(172deg, rgba(255,255,255,.045), rgba(255,255,255,.008));
-  --fs-h1:clamp(30px,8vw,48px);
-  --fs-h2:clamp(18px,4.6vw,23px);
-  --fs-h3:clamp(14.5px,3.6vw,16.5px);
-  --fs-body:clamp(14px,3.7vw,15.5px);
+
+  --fs-h1:clamp(28px,7.3vw,42px);
+  --fs-h2:clamp(18px,4.6vw,22px);
+  --fs-h3:clamp(14.5px,3.6vw,16px);
+  --fs-body:clamp(14.5px,3.8vw,15.5px);
   --fs-cap:11.5px;
+
   --tap:44px;
   --radius:20px;
+  --radius-sm:15px;
+  --radius-xs:11px;
+  --shell:880px;
+  --app:720px;
 }
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none !important}
-html{-webkit-text-size-adjust:100%;background:var(--mm-bg)}
+html{-webkit-text-size-adjust:100%;background:var(--mm-bg);scroll-behavior:smooth}
 body{
   margin:0;
   background:var(--mm-bg);
   color:var(--mm-ink);
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   font-size:var(--fs-body);
   line-height:1.72;
   word-break:keep-all;
   overflow-wrap:break-word;
   overflow-x:clip;
+  -webkit-font-smoothing:antialiased;
 }
-/* ... 기존 스타일 생략 ... */
-.copy-btn{
-  appearance:none;
-  border:none;
-  background:var(--mm-mint);
-  color:#000;
-  padding:0 12px;
-  height:44px;
-  border-radius:8px;
-  font-weight:700;
-  font-size:14px;
-  cursor:pointer;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
+b,strong{font-weight:800}
+a{color:#9fe9d9}
+:where(a,button,input,summary,[role="button"]):focus-visible{
+  outline:2px solid rgba(56,242,199,.62);
+  outline-offset:2px;
 }
-.copy-btn:hover{background:#2ed9b5;}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.num,table{font-variant-numeric:tabular-nums}
+.num{font-feature-settings:"tnum" 1}
+
+/* ---------- shell ---------- */
+.glow{
+  position:fixed;inset:0 0 auto;height:320px;pointer-events:none;z-index:0;
+  background:radial-gradient(58% 100% at 50% 0%, rgba(56,242,199,.09), transparent 72%);
+}
+.top{
+  position:sticky;top:0;z-index:30;
+  background:rgba(6,8,9,.82);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--mm-line);
+  padding-top:env(safe-area-inset-top);
+}
+.top-in{
+  max-width:var(--shell);margin:0 auto;min-height:56px;
+  padding:0 calc(18px + env(safe-area-inset-right)) 0 calc(18px + env(safe-area-inset-left));
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.brand{display:inline-flex;align-items:center;gap:9px;min-height:var(--tap);text-decoration:none;color:inherit;flex:1 1 auto;min-width:0}
+.brand svg{width:24px;height:24px;flex:0 0 auto}
+.brand-txt{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.brand-txt b{font-size:15px;font-weight:800;letter-spacing:-.01em}
+.brand-txt b span{color:var(--mm-mint)}
+.brand-txt i{font-style:normal;font-size:10px;color:var(--mm-dim);letter-spacing:.02em;white-space:nowrap}
+.top-right{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.pill{
+  display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;
+  border:1px solid var(--mm-line-2);font-size:10px;font-weight:700;letter-spacing:.09em;
+  color:var(--mm-soft);font-variant-numeric:tabular-nums;
+}
+.navlink{
+  display:inline-flex;align-items:center;justify-content:center;min-height:var(--tap);min-width:var(--tap);
+  padding:0 13px;border-radius:999px;border:1px solid var(--mm-line-2);
+  font-size:12px;font-weight:700;color:var(--mm-ink);text-decoration:none;background:transparent;
+  transition:border-color .18s ease;
+}
+.navlink:hover{border-color:rgba(56,242,199,.5)}
+
+.shell{
+  position:relative;z-index:1;max-width:var(--shell);margin:0 auto;
+  padding:24px calc(18px + env(safe-area-inset-right)) calc(44px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));
+}
+.inner{max-width:var(--app);margin:0 auto}
+@media (max-width:380px){
+  .shell{padding-left:calc(14px + env(safe-area-inset-left));padding-right:calc(14px + env(safe-area-inset-right))}
+  .top-in{padding-left:calc(14px + env(safe-area-inset-left));padding-right:calc(14px + env(safe-area-inset-right))}
+}
+
+/* ---------- hero ---------- */
+.hero{padding-bottom:18px}
+.eyebrow{
+  margin:0 0 10px;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--mm-mint);
+}
+h1{margin:0;font-size:var(--fs-h1);font-weight:800;line-height:1.12;letter-spacing:-.035em}
+h1 em{font-style:normal;color:var(--mm-mint)}
+.lede{margin:14px 0 0;color:var(--mm-soft);max-width:34em;line-height:1.7}
+.lede b{color:var(--mm-ink)}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0;padding:0;list-style:none}
+.facts li{
+  display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;
+  border:1px solid var(--mm-line);border-radius:999px;
+  font-size:11px;font-weight:700;color:var(--mm-soft);background:rgba(255,255,255,.02);
+}
+.facts li svg{width:11px;height:11px;color:var(--mm-mint);flex:0 0 auto}
+
+/* ---------- mode tabs ---------- */
+.tabs{
+  display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;
+  background:rgba(255,255,255,.028);border:1px solid var(--mm-line);border-radius:999px;
+}
+.tabs button{
+  appearance:none;border:1px solid transparent;background:transparent;color:var(--mm-dim);
+  min-height:44px;border-radius:999px;font:inherit;font-size:13.5px;font-weight:800;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;
+  transition:color .18s ease,background-color .18s ease,border-color .18s ease;
+}
+.tabs button svg{width:16px;height:16px;flex:0 0 auto}
+.tabs button[aria-pressed="true"]{
+  color:var(--mm-ink);
+  background:linear-gradient(180deg, rgba(56,242,199,.16), rgba(56,242,199,.05));
+  border-color:rgba(56,242,199,.38);
+}
+.tabs button[aria-pressed="true"] svg{color:var(--mm-mint)}
+
+/* ---------- banner ---------- */
+.banner{
+  margin:12px 0 0;padding:11px 14px;border-radius:var(--radius-sm);
+  border:1px solid rgba(56,242,199,.28);background:rgba(56,242,199,.06);
+  font-size:12px;color:var(--mm-soft);display:flex;gap:8px;align-items:flex-start;
+}
+.banner svg{width:15px;height:15px;color:var(--mm-mint);flex:0 0 auto;margin-top:3px}
+
+/* ---------- cards ---------- */
+.card{
+  background:var(--mm-card);border:1px solid var(--mm-line);border-radius:var(--radius);
+  padding:16px;margin-top:12px;
+}
+@media (min-width:560px){.card{padding:22px}}
+.card-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  margin-bottom:14px;
+}
+.card-head h2{margin:0;font-size:1.02rem;font-weight:800;letter-spacing:-.015em}
+.card-note{font-size:var(--fs-cap);color:var(--mm-dim);font-variant-numeric:tabular-nums}
+.card-head a.navlink{padding:0 12px}
+
+/* tool layout: inputs on top (mobile) / side by side (desktop) */
+.tool{display:grid;gap:16px}
+@media (min-width:760px){
+  .tabs{max-width:420px}
+}
+/* 데스크톱: 입력 왼쪽 · 결과 오른쪽 대시보드 배치.
+   .tool-out 을 display:contents 로 풀어 결과 조각을 두 열에 나눠 놓는다.
+   (분당·30분·1시간은 '지금 설정의 속도'라 입력 열 아래에 둔다) */
+@media (min-width:900px){
+  .tool{grid-template-columns:1fr 1fr;column-gap:24px;row-gap:12px;align-items:start}
+  .tool-out{display:contents}
+  .tool-inputs{grid-column:1;grid-row:1 / span 2}
+  /* 회의 비용: 왼쪽 입력 + 지금 설정의 속도, 오른쪽 진행 중인 값 */
+  #panelCost .stage{grid-column:2;grid-row:1;align-self:start}
+  #panelCost .conv{grid-column:2;grid-row:2;margin-top:0}
+  #panelCost .stats{grid-column:1;grid-row:3;margin-top:0}
+  #panelCost .actions{grid-column:2;grid-row:3}
+  #panelCost .tool-out > .field-hint{grid-column:1;grid-row:4;margin-top:0}
+  /* 진짜 시급: 입력이 길어 한 열로 두고, 결과 카드 안에서만 좌우로 나눈다 */
+  #panelWage .tool{grid-template-columns:1fr;row-gap:14px}
+  #panelWage .tool-out{display:block}
+  #panelWage .stage{
+    display:grid;column-gap:26px;align-items:end;
+    grid-template-columns:1fr auto;
+    grid-template-areas:"head head" "cost stats" "sub stats" "note note";
+  }
+  #panelWage .stage-head{grid-area:head}
+  #panelWage .stage-cost{grid-area:cost;margin-bottom:0}
+  #panelWage .stage-sub{grid-area:sub;margin-top:10px}
+  #panelWage .stats{grid-area:stats;align-self:center;margin:0;min-width:330px}
+  #panelWage .split-note{grid-area:note;margin-top:12px}
+  #panelWage .inset .field{max-width:300px}
+}
+
+/* ---------- fields ---------- */
+.field{display:flex;flex-direction:column;gap:7px;min-width:0}
+.field + .field{margin-top:12px}
+.field-label{
+  font-size:12px;font-weight:700;color:var(--mm-soft);
+  display:flex;align-items:baseline;justify-content:space-between;gap:8px;line-height:1.4;
+}
+.field-label small{font-weight:400;color:var(--mm-dim);font-size:11px}
+.input-wrap{position:relative;display:flex;align-items:center}
+.input-wrap input{
+  appearance:none;-webkit-appearance:none;width:100%;height:50px;
+  padding:0 46px 0 14px;border-radius:var(--radius-sm);
+  border:1px solid var(--mm-line-2);
+  background:rgba(255,255,255,.035);color:var(--mm-ink);
+  font:inherit;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;
+  text-align:right;letter-spacing:-.01em;
+  transition:border-color .16s ease, background-color .16s ease;
+}
+.input-wrap input:hover{border-color:rgba(255,255,255,.24)}
+.input-wrap input:focus{border-color:rgba(56,242,199,.55);background:rgba(56,242,199,.05);outline:none}
+.input-wrap input:disabled{opacity:.55}
+.input-wrap input::-webkit-outer-spin-button,.input-wrap input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.input-wrap input[type="number"]{-moz-appearance:textfield}
+.input-wrap .unit{
+  position:absolute;right:14px;font-style:normal;font-size:12px;font-weight:700;color:var(--mm-dim);pointer-events:none;
+}
+.field-hint{margin:0;font-size:11.5px;color:var(--mm-dim);line-height:1.6}
+.fields-2{display:grid;grid-template-columns:1fr 1fr;column-gap:10px;row-gap:13px}
+.fields-2 .field + .field{margin-top:0}
+.fields-2 .input-wrap input{font-size:16px;padding-right:38px;padding-left:12px}
+.fields-2 .input-wrap .unit{right:12px}
+@media (max-width:359px){.fields-2{grid-template-columns:1fr}.fields-2 .field + .field{margin-top:10px}}
+
+/* unit / net mode row */
+.switch-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-bottom:12px;flex-wrap:wrap;
+}
+.switch-row .field-label{margin:0}
+.seg{
+  display:inline-grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;
+  background:rgba(255,255,255,.03);border:1px solid var(--mm-line);border-radius:12px;
+}
+.seg button{
+  appearance:none;border:1px solid transparent;background:transparent;color:var(--mm-dim);
+  min-height:44px;padding:0 14px;border-radius:10px;font:inherit;font-size:11.5px;font-weight:800;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+  transition:color .18s ease,background-color .18s ease,border-color .18s ease;
+}
+.seg button[aria-pressed="true"]{
+  color:var(--mm-mint);
+  background:linear-gradient(180deg,rgba(56,242,199,.16),rgba(56,242,199,.07));
+  border-color:rgba(56,242,199,.34);
+}
+.seg--flat{background:none;border:0;border-radius:0;padding:0;gap:4px}
+.seg--flat button{
+  border:0;border-radius:0;background:none;padding:0 8px;min-height:44px;
+  border-bottom:2px solid transparent;color:var(--mm-dim);
+}
+.seg--flat button:hover{color:var(--mm-soft);background:none}
+.seg--flat button[aria-pressed="true"]{
+  color:var(--mm-mint);background:none;border:0;border-bottom:2px solid var(--mm-mint);
+}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.chips button{
+  appearance:none;min-height:var(--tap);min-width:var(--tap);padding:0 12px;border-radius:999px;
+  border:1px solid var(--mm-line-2);background:transparent;color:var(--mm-soft);
+  font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;
+  transition:border-color .18s ease,color .18s ease,background-color .18s ease;
+  font-variant-numeric:tabular-nums;
+}
+.chips button:hover{border-color:rgba(56,242,199,.45);color:var(--mm-ink)}
+.chips button[aria-pressed="true"]{color:var(--mm-mint-ink);background:var(--mm-mint);border-color:var(--mm-mint)}
+.chips-5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+.chips-5 li{display:flex}
+.chips-5 button{flex:1;padding:0;font-size:11.5px}
+.chips + .field-hint,.chips-5 + .field-hint{margin-top:11px}
+
+.check{display:flex;align-items:center;gap:10px;min-height:var(--tap);font-size:13px;color:var(--mm-soft);cursor:pointer;margin-top:4px}
+.check input{appearance:none;-webkit-appearance:none;width:22px;height:22px;flex:0 0 auto;margin:0;
+  border-radius:6px;border:1px solid var(--mm-line-2);background:rgba(255,255,255,.04);position:relative;cursor:pointer}
+.check input:checked{background:var(--mm-mint);border-color:var(--mm-mint)}
+.check input:checked::after{content:"";position:absolute;left:7px;top:3px;width:6px;height:11px;
+  border-right:2px solid var(--mm-mint-ink);border-bottom:2px solid var(--mm-mint-ink);transform:rotate(42deg)}
+
+/* ---------- stage (result panel) ---------- */
+.stage{
+  position:relative;overflow:hidden;
+  border:1px solid rgba(56,242,199,.22);border-radius:var(--radius-sm);
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(56,242,199,.10), transparent 62%),
+    linear-gradient(172deg, rgba(255,255,255,.045), rgba(255,255,255,.008));
+  padding:16px 16px 14px;
+}
+.stage-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.stage-label{
+  font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--mm-soft);
+}
+.stage-cost{
+  margin:8px 0 0;display:flex;align-items:baseline;gap:5px;
+  font-size:clamp(38px,11.8vw,54px);font-weight:800;line-height:1.04;letter-spacing:-.045em;
+  font-variant-numeric:tabular-nums;color:var(--mm-mint);
+}
+.stage-cost .cur{font-size:.4em;font-weight:700;letter-spacing:0;color:var(--mm-mint);transform:translateY(-.12em)}
+.stage-cost b{font:inherit}
+.stage-cost.is-idle{color:var(--mm-soft)}
+.stage-cost.is-idle .cur{color:var(--mm-dim)}
+.stage-sub{
+  margin:9px 0 0;font-size:12px;color:var(--mm-dim);font-variant-numeric:tabular-nums;line-height:1.55;
+}
+.stage-sub b{color:var(--mm-soft);font-weight:700}
+
+.clock-row{display:flex;align-items:center;gap:8px;margin-top:12px;font-variant-numeric:tabular-nums}
+.clock-cap{
+  font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mm-dim);
+}
+.clock{font-size:13px;font-weight:800;color:var(--mm-soft);letter-spacing:.02em}
+.tick{
+  height:2px;margin-top:8px;border-radius:2px;overflow:hidden;background:rgba(255,255,255,.08);
+}
+.tick i{
+  display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--mm-mint-deep),var(--mm-mint));
+  transform:scaleX(0);transform-origin:left center;
+}
+
+/* state badge */
+.state{
+  display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;letter-spacing:.02em;
+  color:var(--mm-dim);border:1px solid var(--mm-line-2);border-radius:999px;padding:3px 9px;white-space:nowrap;
+}
+.state::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.75}
+.state.is-live{color:var(--mm-mint);border-color:rgba(56,242,199,.4);background:rgba(56,242,199,.07)}
+.state.is-live::before{background:var(--mm-mint);opacity:1;animation:pulse 1.6s ease-in-out infinite}
+.state.is-paused{color:#ffcf9b;border-color:rgba(255,207,155,.35)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.22}}
+
+/* stat triple */
+.stats{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:11px;
+  border-radius:var(--radius-xs);overflow:hidden;background:var(--mm-line);border:1px solid var(--mm-line);
+}
+.stats > div{
+  background:#0a0e0f;padding:9px 6px;min-width:0;text-align:left;
+  display:flex;flex-direction:column;gap:2px;
+}
+.stats > div > span{font-size:10px;color:var(--mm-dim);line-height:1.35;min-height:1.35em}
+.stats b{
+  font-size:14.5px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;
+  line-height:1.3;white-space:nowrap;
+}
+.stats b i{font-style:normal;font-size:10px;color:var(--mm-dim);font-weight:700;margin-left:1px}
+
+/* conversions */
+.conv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.conv-item{
+  display:flex;align-items:center;gap:9px;padding:10px 11px;border-radius:var(--radius-xs);
+  border:1px solid var(--mm-line);background:rgba(255,255,255,.022);min-width:0;
+}
+.conv-ico{
+  width:28px;height:28px;flex:0 0 auto;border-radius:9px;display:grid;place-items:center;
+  border:1px solid rgba(56,242,199,.28);background:rgba(56,242,199,.08);color:var(--mm-mint);
+}
+.conv-ico svg{width:15px;height:15px}
+.conv-body{min-width:0}
+.conv-num{display:flex;align-items:baseline;gap:2px;font-variant-numeric:tabular-nums;line-height:1.15}
+.conv-num b{font-size:16px;font-weight:800;letter-spacing:-.02em}
+.conv-num span{font-size:10.5px;color:var(--mm-soft);font-weight:700}
+.conv-cap{display:block;font-size:9.5px;color:var(--mm-dim);line-height:1.3;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- buttons ---------- */
+.btn{
+  appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;
+  min-height:48px;padding:0 16px;border-radius:13px;border:1px solid var(--mm-line-2);
+  background:transparent;color:var(--mm-ink);font:inherit;font-size:14px;font-weight:800;
+  cursor:pointer;text-decoration:none;letter-spacing:-.01em;
+  transition:transform .12s ease,border-color .18s ease,background-color .18s ease,filter .18s ease;
+}
+.btn:active{transform:scale(.985)}
+.btn svg{width:17px;height:17px;flex:0 0 auto}
+.btn--primary{
+  background:linear-gradient(180deg,var(--mm-mint),var(--mm-mint-deep));
+  color:var(--mm-mint-ink);border-color:transparent;
+  box-shadow:0 14px 32px -18px rgba(56,242,199,.9);
+}
+.btn--primary:hover{filter:brightness(1.04)}
+.btn--ghost:hover{border-color:rgba(56,242,199,.45)}
+.btn--pause{
+  background:rgba(56,242,199,.10);color:var(--mm-mint);border-color:rgba(56,242,199,.36);box-shadow:none;
+}
+.btn--pause:hover{background:rgba(56,242,199,.16)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.actions > .btn:first-child,.actions .btn--wide{grid-column:1 / -1}
+@media (min-width:440px){
+  .actions{grid-template-columns:1.5fr 1fr 1fr}
+  .actions > .btn:first-child,.actions .btn--wide{grid-column:auto}
+}
+.actions--2 > .btn:first-child{grid-column:auto}
+@media (min-width:440px){.actions--2{grid-template-columns:1.4fr 1fr}}
+
+/* ---------- wage result bits ---------- */
+.delta{
+  display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:800;
+  padding:3px 9px;border-radius:999px;border:1px solid var(--mm-line-2);color:var(--mm-soft);
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.delta.is-down{color:var(--mm-coral-ink);border-color:rgba(255,123,107,.34);background:rgba(255,122,107,.08)}
+.stage-cost .unit-big{font-size:.34em;font-weight:800;color:var(--mm-soft);letter-spacing:0}
+.split-note{margin:10px 0 0;font-size:11.5px;color:var(--mm-dim);font-variant-numeric:tabular-nums}
+.is-down{color:var(--mm-coral-ink)}
+
+.inset{
+  margin-top:14px;padding:14px;border-radius:var(--radius-sm);
+  border:1px dashed var(--mm-line-2);background:rgba(255,255,255,.014);
+}
+.inset h3{margin:0;font-size:12.5px;font-weight:800;color:var(--mm-soft);letter-spacing:-.01em}
+.inset .chips{margin-top:10px}
+.inset .field{margin-top:10px}
+.item-out{
+  margin:12px 0 0;font-size:13px;color:var(--mm-soft);font-variant-numeric:tabular-nums;
+}
+.item-out b{color:var(--mm-mint);font-size:19px;font-weight:800;letter-spacing:-.02em;margin-right:3px}
+.item-out small{display:block;font-size:11px;color:var(--mm-dim);margin-top:3px;line-height:1.5}
+
+/* ---------- guide ---------- */
+.guide{margin-top:34px;max-width:660px;scroll-margin-top:calc(70px + env(safe-area-inset-top))}
+.guide h2{
+  margin:30px 0 10px;font-size:var(--fs-h2);font-weight:800;line-height:1.3;letter-spacing:-.02em;
+  padding-top:22px;border-top:1px solid var(--mm-line);
+}
+.guide h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.guide p{margin:0 0 12px;color:var(--mm-soft);line-height:1.78}
+.guide p:last-child{margin-bottom:0}
+.guide b{color:var(--mm-ink)}
+.guide ol{margin:0 0 12px;padding-left:20px;color:var(--mm-soft)}
+.guide li{margin:0 0 7px}
+.guide li::marker{color:var(--mm-mint);font-weight:800}
+.guide .calc{color:var(--mm-ink);font-variant-numeric:tabular-nums;font-weight:700}
+.guide .fine{font-size:12px;color:var(--mm-dim);line-height:1.7}
+
+/* ---------- faq ---------- */
+.faq{margin-top:16px}
+.faq details{border-top:1px solid var(--mm-line)}
+.faq details:first-of-type{border-top:0}
+.faq summary{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-height:56px;padding:6px 0;cursor:pointer;font-size:14px;font-weight:700;color:var(--mm-ink);
+  list-style:none;
+}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{
+  content:"";flex:0 0 auto;width:9px;height:9px;border-right:1.8px solid var(--mm-mint);border-bottom:1.8px solid var(--mm-mint);
+  transform:rotate(45deg) translateY(-2px);transition:transform .18s ease;
+}
+.faq details[open] summary::after{transform:rotate(225deg) translateY(-2px)}
+.faq details p{margin:0 0 14px;font-size:13.5px;color:var(--mm-soft);line-height:1.75}
+
+/* ---------- basis / hub / foot ---------- */
+.basis{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+.basis li{display:flex;gap:9px;font-size:12.5px;color:var(--mm-soft);line-height:1.62}
+.basis li::before{content:"";flex:0 0 auto;width:4px;height:4px;border-radius:50%;background:var(--mm-mint);margin-top:9px;opacity:.75}
+.disclaimer{margin:12px 0 0;font-size:11px;color:var(--mm-dim);line-height:1.65}
+.hub{display:grid;gap:8px;margin-top:2px}
+.hub a{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  min-height:52px;padding:0 14px;border-radius:var(--radius-xs);border:1px solid var(--mm-line-2);
+  text-decoration:none;color:var(--mm-ink);font-size:13.5px;font-weight:700;
+  transition:border-color .18s ease,background-color .18s ease;
+}
+.hub a:hover{border-color:rgba(56,242,199,.45);background:rgba(56,242,199,.04)}
+.hub a span{font-size:11.5px;color:var(--mm-dim);font-weight:400}
+
+.foot{
+  margin-top:34px;padding-top:20px;border-top:1px solid var(--mm-line);
+  font-size:11.5px;color:var(--mm-dim);line-height:1.7;max-width:var(--app);
+}
+.foot p{margin:0 0 6px}
+.foot-line b{color:var(--mm-soft)}
+.foot-links{display:flex;flex-wrap:wrap;gap:0 8px;margin-top:4px;align-items:center}
+.foot-links a{display:inline-flex;align-items:center;min-height:var(--tap);color:var(--mm-soft);text-decoration:none;font-size:11.5px}
+.foot-links a:hover{color:var(--mm-mint)}
+.foot-links span{color:var(--mm-dim)}
+
+/* ---------- toast / misc ---------- */
+.minibar{
+  position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;
+  display:flex;justify-content:center;padding:0 12px;pointer-events:none;
+}
+.minibar button{
+  pointer-events:auto;appearance:none;cursor:pointer;
+  display:inline-flex;align-items:center;gap:9px;max-width:calc(100vw - 24px);
+  min-height:44px;padding:0 8px 0 14px;border-radius:999px;
+  border:1px solid rgba(56,242,199,.32);background:rgba(9,13,14,.94);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  font:inherit;color:var(--mm-ink);box-shadow:0 18px 40px -20px rgba(0,0,0,.95);
+}
+.mini-label{font-size:10.5px;font-weight:800;letter-spacing:.06em;color:var(--mm-dim);text-transform:uppercase}
+.mini-cost{font-size:15px;font-weight:800;color:var(--mm-mint);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.mini-cost i{font-style:normal;font-size:.72em;font-weight:700;margin-right:1px;opacity:.85}
+.mini-clock{font-size:11.5px;font-weight:700;color:var(--mm-soft);font-variant-numeric:tabular-nums}
+.mini-go{
+  display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:999px;
+  background:rgba(56,242,199,.14);color:var(--mm-mint);flex:0 0 auto;
+}
+.mini-go svg{width:14px;height:14px}
+
+.minibar:not([hidden]) ~ .toast{bottom:calc(78px + env(safe-area-inset-bottom))}
+.toast{
+  position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,16px);
+  z-index:40;max-width:calc(100vw - 32px);padding:12px 18px;border-radius:999px;
+  background:rgba(11,15,16,.97);border:1px solid rgba(56,242,199,.4);color:var(--mm-ink);
+  font-size:12.5px;font-weight:700;text-align:center;
+  opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;
+}
+.toast.is-on{opacity:1;transform:translate(-50%,0)}
+.noscript{margin:16px 0 0;padding:12px 14px;border-radius:var(--radius-xs);border:1px solid var(--mm-line-2);color:var(--mm-soft);font-size:13px}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+  html{scroll-behavior:auto}
+}
 </style>
 <!-- AdSense — site ownership + Auto ads. Do not remove: without this tag Google cannot verify the site. -->
 <meta name="google-adsense-account" content="ca-pub-4329093663684341">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4329093663684341" crossorigin="anonymous"></script>
 </head>
 <body>
-<div class="glow"></div>
-<header class="mm-top">
-  <div class="mm-top-in">
-    <a href="#" class="mm-brand">
-      <svg class="mm-mark" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="10" fill="var(--mm-bg)"/><path d="M11 34V14l13 13 13-13v20" fill="none" stroke="var(--mm-mint)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <div class="mm-brand-txt"><b>MonoMint<span>·ClipBrief</span></b><i>내 진짜 시급 계산기</i></div>
+
+<div class="glow" aria-hidden="true"></div>
+
+<div class="minibar" id="miniBar" hidden>
+  <button type="button" id="miniJump" aria-label="회의 비용 타이머로 돌아가기">
+    <span class="mini-label">회의 비용</span>
+    <b class="mini-cost"><i>₩</i><span id="miniCost">0</span></b>
+    <span class="mini-clock" id="miniClock">00:00</span>
+    <span class="mini-go" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 9.6V13l2.2 1.5M9.4 2.8h5.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span>
+  </button>
+</div>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="https://monomint-lab.github.io/">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="4" y="4" width="40" height="40" rx="6" fill="none" stroke="#38f2c7" stroke-width="3.4"/>
+        <path d="M12.6 33.4V15L24 27.1 35.4 15v18.4" fill="none" stroke="#f1f5f9" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="36.2" cy="10.6" r="1.9" fill="#38f2c7"/>
+      </svg>
+      <span class="brand-txt">
+        <b>Mono<span>Mint</span></b>
+        <i>by Carpe.diem</i>
+      </span>
     </a>
-    <nav class="mm-top-right">
-      <a href="#" class="mm-navlink mm-navlink--mint">GitHub</a>
-    </nav>
+    <div class="top-right">
+      <span class="pill">v2.1.0</span>
+      <a class="navlink" href="#guide">가이드</a>
+    </div>
   </div>
 </header>
-<main class="wrap">
-  <section class="inner">
-    <p class="eyebrow">시급 계산기</p>
-    <h1>이 회의 <em>얼마짜리?</em></h1>
-    <p class="lede">회의 비용을 초 단위로 계산하고, 실제 시급을 비교합니다.</p>
-    <p class="example-guide">예: 참석자 5명 · 연봉 5,000만 원 (우측 상단 <b>복사</b> 버튼으로 결과 공유)</p>
-    <!-- 입력 폼, 설정 등 ... -->
-    <div class="panel" id="result-panel">
-      <div class="panel-head">
-        <h2>결과 요약</h2>
-        <div style="display:flex; gap:8px;">
-          <button class="copy-btn" id="copyFullBtn" style="background:var(--mm-bg-2); color:var(--mm-mint); border:1px solid var(--mm-mint);">전체 복사</button>
-          <button class="copy-btn" id="copyResultBtn" aria-label="링크 복사">링크 복사</button>
+
+<main class="shell">
+  <div class="inner hero">
+    <p class="eyebrow">Meeting cost · Real hourly wage</p>
+    <h1>이 회의,<br><em>얼마짜리?</em></h1>
+    <p class="lede">
+      5명이 1시간 모이면 <b>약 10만 원</b>. 회의 값을 1초마다 세고,
+      야근·퇴근 시간까지 넣은 <b>내 진짜 시급</b>을 계산합니다.
+    </p>
+    <ul class="facts">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l4.6 4.6L19.5 6.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>설치·회원가입 없음</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l7 3v5.2c0 4.2-2.9 7.4-7 8.6-4.1-1.2-7-4.4-7-8.6V6.2l7-3z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>서버 없음</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 7.6v4.8l3.2 2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>무료</li>
+    </ul>
+  </div>
+
+  <div class="inner">
+
+    <!-- ================= 모드 전환 ================= -->
+    <div class="tabs" role="group" aria-label="계산 모드 선택">
+      <button type="button" id="tabCost" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 9.5V13l2.4 1.6M9 2.6h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        회의 비용
+      </button>
+      <button type="button" id="tabWage" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.4 9.2l3.6 2.4 3.6-2.4M12 11.6V17M9.6 13.4h4.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        내 진짜 시급
+      </button>
+    </div>
+
+    <p class="banner" id="linkHint" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8.2v.2M12 11.4v4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>공유받은 설정으로 열었어요. 값을 바꾸면 바로 다시 계산됩니다.</span>
+    </p>
+
+    <!-- ================= 모드 A: 회의 비용 ================= -->
+    <section class="card" id="panelCost" aria-label="회의 비용 타이머">
+      <div class="card-head">
+        <h2>회의 비용 타이머</h2>
+        <span class="card-note">1초마다 쌓입니다</span>
+      </div>
+
+      <div class="tool">
+        <div class="tool-inputs">
+          <div class="switch-row">
+            <span class="field-label">1인 시급 기준 <small class="sr-only" id="unitHint">세전 연봉</small></span>
+            <div class="seg seg--flat" role="group" aria-label="시급 기준">
+              <button type="button" id="unitAnnual" aria-pressed="true">연봉</button>
+              <button type="button" id="unitHourly" aria-pressed="false">시급 직접</button>
+            </div>
+          </div>
+
+          <div class="fields-2">
+            <label class="field">
+              <span class="field-label">참석자 수</span>
+              <span class="input-wrap">
+                <input id="people" type="number" inputmode="numeric" min="1" max="500" step="1" value="5" aria-describedby="peopleHint">
+                <i class="unit">명</i>
+              </span>
+            </label>
+            <label class="field" id="fieldPay">
+              <span class="field-label">1인 평균 연봉</span>
+              <span class="input-wrap">
+                <input id="pay" type="number" inputmode="numeric" min="0" max="100000" step="100" value="5000" aria-describedby="peopleHint">
+                <i class="unit">만원</i>
+              </span>
+            </label>
+            <label class="field" id="fieldHourly" hidden>
+              <span class="field-label">1인 시급</span>
+              <span class="input-wrap">
+                <input id="hourly" type="number" inputmode="numeric" min="0" max="1000000" step="100" value="19936">
+                <i class="unit">원</i>
+              </span>
+            </label>
+          </div>
+
+          <ul class="chips chips-5" id="peopleChips" aria-label="참석자 수 빠른 선택">
+            <li><button type="button" data-people="2">2명</button></li>
+            <li><button type="button" data-people="3">3명</button></li>
+            <li><button type="button" data-people="5">5명</button></li>
+            <li><button type="button" data-people="8">8명</button></li>
+            <li><button type="button" data-people="12">12명</button></li>
+          </ul>
+          <p class="field-hint" id="peopleHint">연봉은 세전 기준, 시급은 연봉 ÷ 12 ÷ 209시간으로 환산합니다.</p>
+        </div>
+
+        <div class="tool-out">
+          <div class="stage">
+            <div class="stage-head">
+              <span class="stage-label">지금까지 이 회의에 쓴 돈</span>
+              <span class="state" id="stateChip">대기</span>
+            </div>
+            <p class="stage-cost is-idle" id="costLine"><span class="cur">₩</span><b id="costValue">0</b></p>
+            <div class="clock-row">
+              <span class="clock-cap">경과</span>
+              <b class="clock" id="elapsed">00:00</b>
+            </div>
+            <div class="tick" aria-hidden="true"><i id="tickFill"></i></div>
+            <p class="stage-sub" id="rateLine">5명 · 1인 시급 19,936원</p>
+          </div>
+
+          <div class="stats">
+            <div><span>분당</span><b id="paceMin">0<i>원</i></b></div>
+            <div><span>30분</span><b id="pace30">0<i>원</i></b></div>
+            <div><span>1시간</span><b id="pace60">0<i>원</i></b></div>
+          </div>
+
+          <div class="conv">
+            <div class="conv-item">
+              <span class="conv-ico">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h11v6.2A4.8 4.8 0 0 1 11.2 19H9.8A4.8 4.8 0 0 1 5 14.2V8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 9.4h1.6a2.1 2.1 0 0 1 0 4.2H16M3.4 21h14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              </span>
+              <div class="conv-body">
+                <div class="conv-num"><b id="coffeeN">0.0</b><span>잔</span></div>
+                <span class="conv-cap">커피 4,500원</span>
+              </div>
+            </div>
+            <div class="conv-item">
+              <span class="conv-ico">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 3.4c2.6 0 5.2 2.6 5.2 5.4 0 2-1.3 3.2-2.8 3.2-1.2 0-1.9-.7-2.6-1.5-.7-.8-1.3-1.4-2.1-1.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M13.2 9.2 6.6 15.8a2.6 2.6 0 1 0 3.7 3.7l6.6-6.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M4.6 20.2 3 21.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              </span>
+              <div class="conv-body">
+                <div class="conv-num"><b id="chickenN">0.0</b><span>마리</span></div>
+                <span class="conv-cap">치킨 20,000원</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn--primary btn--wide" id="timerBtn" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true" id="timerIcon"><path d="M7 4.6 19 12 7 19.4V4.6Z" fill="currentColor"/></svg>
+              <span id="timerLabel">시작</span>
+            </button>
+            <button class="btn btn--ghost" id="resetCostBtn" type="button">초기화</button>
+            <button class="btn btn--ghost" id="copyCostBtn" type="button">결과 복사</button>
+          </div>
+
+          <p class="field-hint" style="margin-top:12px">
+            회의가 끝나면 <b>결과 복사</b>로 요약을 단톡방에 붙일 수 있습니다. 화면을 닫아도 설정은 기기에 남습니다.
+          </p>
         </div>
       </div>
-      <div id="result-summary">
-        <!-- 계산된 결과가 여기 삽입됩니다 -->
+    </section>
+
+    <!-- ================= 모드 B: 진짜 시급 ================= -->
+    <section class="card" id="panelWage" aria-label="내 진짜 시급 계산기" hidden>
+      <div class="card-head">
+        <h2>내 진짜 시급</h2>
+        <span class="card-note">계약서 vs 실제</span>
       </div>
-      <div style="margin-top:12px; display:flex; gap:8px;">
-        <button class="copy-btn" id="copyMarkdownBtn" style="background:var(--mm-bg-2); color:var(--mm-mint); border:1px solid var(--mm-mint); flex:1;">요약문 마크다운 복사</button>
+
+      <div class="tool">
+        <div class="tool-inputs">
+          <div class="switch-row">
+            <span class="field-label">월 실수령액 <small class="sr-only" id="netModeNote">자동 추정</small></span>
+            <div class="seg seg--flat" role="group" aria-label="실수령액 입력 방식">
+              <button type="button" id="netAuto" aria-pressed="true">자동 추정</button>
+              <button type="button" id="netManual" aria-pressed="false">직접 입력</button>
+            </div>
+          </div>
+
+          <div class="fields-2">
+            <label class="field">
+              <span class="field-label">연봉 (세전)</span>
+              <span class="input-wrap">
+                <input id="sal" type="number" inputmode="numeric" min="0" max="100000" step="100" value="4000">
+                <i class="unit">만원</i>
+              </span>
+            </label>
+            <label class="field" id="fieldNet">
+              <span class="field-label">월 실수령 <small id="netHint">추정 287만원</small></span>
+              <span class="input-wrap">
+                <input id="net" type="number" inputmode="numeric" min="0" max="100000" step="10" value="287" disabled>
+                <i class="unit">만원</i>
+              </span>
+            </label>
+          </div>
+
+          <p class="field-hint" style="margin-top:14px">한 주에 실제로 회사에 쓰는 시간을 넣으세요. 5일 근무 기준입니다.</p>
+          <div class="fields-2" style="margin-top:8px">
+            <label class="field">
+              <span class="field-label">계약 근무</span>
+              <span class="input-wrap"><input id="hw" type="number" inputmode="decimal" min="0" max="100" step="0.5" value="40" aria-label="주당 계약 근무 시간"><i class="unit">시간</i></span>
+            </label>
+            <label class="field">
+              <span class="field-label">야근·추가</span>
+              <span class="input-wrap"><input id="ot" type="number" inputmode="decimal" min="0" max="60" step="0.5" value="4" aria-label="주당 야근 시간"><i class="unit">시간</i></span>
+            </label>
+            <label class="field">
+              <span class="field-label">출퇴근 왕복</span>
+              <span class="input-wrap"><input id="cm" type="number" inputmode="decimal" min="0" max="60" step="0.5" value="5" aria-label="주당 출퇴근 왕복 시간"><i class="unit">시간</i></span>
+            </label>
+            <label class="field">
+              <span class="field-label">출근 준비</span>
+              <span class="input-wrap"><input id="pr" type="number" inputmode="decimal" min="0" max="40" step="0.5" value="2.5" aria-label="주당 출근 준비 시간"><i class="unit">시간</i></span>
+            </label>
+          </div>
+          <label class="check">
+            <input type="checkbox" id="lunch">
+            점심·대기 시간 포함 (주 5시간)
+          </label>
+          <p class="field-hint" style="margin-top:2px">
+            세금·4대보험은 2026년 요율로 단순 추정합니다. 급여명세서의 실수령액을 직접 넣으면 더 정확합니다.
+          </p>
+        </div>
+
+        <div class="tool-out">
+          <div class="stage">
+            <div class="stage-head">
+              <span class="stage-label">내 진짜 시급</span>
+              <span class="delta" id="diffPct">-0%</span>
+            </div>
+            <p class="stage-cost" style="color:var(--mm-ink)"><b id="realHourly">0</b><span class="unit-big">원</span></p>
+            <p class="stage-sub">계약서 시급 <b id="contractGross">0</b>원 (세전)</p>
+            <div class="stats">
+              <div><span>계약서 시급(세후)</span><b id="contractNet">0</b></div>
+              <div><span>주 실제 투입</span><b><span id="weeklyHours">0</span><i>h</i></b></div>
+              <div><span>1년 추가 노동</span><b><span id="extraHours">0</span><i>h</i></b></div>
+            </div>
+            <p class="split-note" id="splitNote">세금 -0% · 시간 -0%</p>
+          </div>
+
+          <div class="inset">
+            <h3>이 물건, 내 시간으로 얼마?</h3>
+            <ul class="chips" id="itemChips" aria-label="금액 빠른 선택">
+              <li><button type="button" data-amount="4500">커피 4,500원</button></li>
+              <li><button type="button" data-amount="20000">치킨 20,000원</button></li>
+              <li><button type="button" data-amount="129000">이어폰 129,000원</button></li>
+            </ul>
+            <label class="field">
+              <span class="field-label">금액</span>
+              <span class="input-wrap"><input id="item" type="number" inputmode="numeric" min="0" max="100000000" step="1000" value="4500"><i class="unit">원</i></span>
+            </label>
+            <p class="item-out"><b id="itemTime">0분</b> 일해야 합니다.<small id="itemCompare">계약서 시급으로는 0분</small></p>
+          </div>
+
+          <div class="actions actions--2">
+            <button class="btn btn--primary" id="copyWageBtn" type="button">결과 복사</button>
+            <button class="btn btn--ghost" id="shareWageBtn" type="button">설정 링크</button>
+          </div>
+        </div>
       </div>
-    </div>
-    <!-- 기타 섹션 ... -->
-  </section>
+    </section>
+
+    <!-- ================= 가이드 ================= -->
+    <section class="guide" id="guide">
+      <h2>회의에 붙는 값, 계산은 이렇게</h2>
+      <p>
+        회의실 사용료는 청구서에 찍히지 않지만, 회의에 들어간 사람들의 시간에는 분명히 값이 붙어 있습니다.
+        계산은 단순합니다. <b>참석자 수 × 1인 시급 × 회의 시간</b>. 연봉 5,000만원인 사람의 시급은
+        <span class="calc">5,000만원 ÷ 12 ÷ 209 = 19,936원</span>이고, 5명이 1시간 모이면
+        <span class="calc">99,681원</span>, 커피 22잔 값입니다. 30분이면 49,841원, 10분만 늘어져도 16,613원이 더 나갑니다.
+      </p>
+      <p>
+        이 숫자를 회의 시작 전에 한 번 보여주는 것만으로 회의 길이가 달라집니다. 참석자에게 "이 회의는 분당 1,661원씩 나갑니다"라고
+        말하는 사람은 거의 없지만, 말하지 않는다고 비용이 사라지지는 않습니다.
+      </p>
+
+      <h2>계산에서 빠지는 시간</h2>
+      <p>
+        회의 시간만 세면 실제보다 적게 나옵니다. 안건을 읽고 자료를 만드는 준비 시간, 회의실까지 걸어가는 시간,
+        끝난 뒤 결정 사항을 정리해 공유하는 시간이 붙습니다. 참석자가 늘면 여기에 조율 비용이 더해집니다.
+        일정을 맞추는 메시지가 여러 번 오가고, 결정권자가 없으면 같은 회의를 다음 주에 한 번 더 엽니다.
+      </p>
+      <p>
+        그래서 회의 비용은 화면에 뜨는 숫자보다 항상 큽니다. 타이머는 최소값이라고 생각하는 편이 정확합니다.
+        회사가 내는 4대보험료, 사무실 임대료, 장비와 소프트웨어 비용은 여기에 들어 있지 않습니다.
+      </p>
+
+      <h2>회의 값을 줄이는 다섯 가지</h2>
+      <ol>
+        <li><b>기본 30분.</b> 1시간을 예약하면 1시간을 채웁니다. 30분으로 잡으면 30분에 끝납니다.</li>
+        <li><b>안건 없는 회의는 열지 않습니다.</b> 안건이 세 줄로 정리되지 않으면 아직 회의가 아닙니다.</li>
+        <li><b>6명이 넘으면 대표자만.</b> 인원이 늘면 결정은 느려지고 비용은 정비례로 늘어납니다.</li>
+        <li><b>결정권자는 필수.</b> 결정할 사람이 없으면 그 회의는 다음 회의의 준비일 뿐입니다.</li>
+        <li><b>기록은 한 사람만.</b> 모두가 받아 적으면 그 시간도 비용입니다.</li>
+      </ol>
+      <p>
+        이 규칙들은 회의를 줄이자는 이야기가 아니라, 회의에 쓸 돈을 값어치 있는 곳에 쓰자는 이야기입니다.
+        결정이 필요한 30분은 아깝지 않지만, 보고만 하는 60분은 아깝습니다.
+      </p>
+
+      <h2>계약서 시급은 계약서 위의 숫자다</h2>
+      <p>
+        월급을 209시간으로 나눈 시급은 통상시급입니다. 209시간은 주 40시간에 주휴 8시간을 더한 48시간에
+        4.345주를 곱한 값이고, 2026년 최저임금 고시도 월 환산액 2,156,880원을 같은 209시간으로 계산합니다
+        (시간급 10,320원, 고용노동부 고시 제2025-47호).
+      </p>
+      <p>
+        문제는 이 숫자가 실제 근무 조건을 반영하지 않는다는 점입니다. 209시간에는 일하지 않는 주휴 시간이 들어 있고,
+        반대로 처음부터 끝까지 회사에 붙어 있는 야근·출퇴근·출근 준비 시간은 빠져 있습니다. 계약서에 적힌 시급과 통장에 찍히는 돈,
+        그리고 실제로 쓴 시간은 서로 다른 숫자입니다.
+      </p>
+
+      <h2>진짜 시급 계산</h2>
+      <p>
+        연봉 4,000만원, 주 40시간 근무, 야근 주 4시간, 통근 왕복 주 5시간, 출근 준비 주 2.5시간을 가정합니다.
+        월 실수령액은 4대보험과 근로소득세를 뺀 <span class="calc">약 2,871,000원</span>(부양가족 1명·비과세 없음 기준 추정)입니다.
+      </p>
+      <p>
+        계약서 시급은 <span class="calc">4,000만원 ÷ 12 ÷ 209 = 15,949원</span>. 실제 투입 시간은
+        <span class="calc">40 + 4 + 5 + 2.5 = 51.5시간/주</span>, 한 달로는 <span class="calc">51.5 × 4.345 = 223.77시간</span>입니다.
+        진짜 시급은 <span class="calc">2,871,103 ÷ 223.77 ≈ 12,831원</span>. 계약서 시급보다 19.6% 낮습니다.
+      </p>
+      <p>
+        1년으로 환산하면 <span class="calc">(223.77 − 209) × 12 = 177시간</span>, 8시간 근무 22일치를 더 넣고 일하는 셈입니다.
+        여기에 점심·대기 시간을 넣으면 시급은 더 내려갑니다. 반대로 재택을 하거나 통근이 짧다면 진짜 시급은 올라갑니다.
+        같은 연봉이라도 통근 시간에 따라 체감이 달라지는 이유입니다.
+      </p>
+
+      <h2>회의 비용을 팀에 보여주는 방법</h2>
+      <p>
+        회의를 줄이자는 말은 대개 반감을 산다. 대신 숫자를 보여주는 편이 낫다. 회의가 끝난 뒤 타이머 화면을 캡처해
+        "오늘 이 회의에 38,000원이 들었고, 결정은 두 개 했습니다"처럼 결과와 함께 남기면 다음 회의의 안건이 달라진다.
+        비용을 지적하는 것이 아니라, 남은 시간을 어디에 쓸지 정하는 자료가 된다.
+      </p>
+      <p>
+        반복 회의라면 한 달치를 합쳐 보자. 주 1회 30분, 5명이면 회의 한 번에 49,841원, 한 달(4.345주)에 21만 원 안팎,
+        1년이면 260만 원이다. 이 정도면 회의를 반으로 줄여 남은 시간에 다른 일을 하는 편이 낫다는 판단이 훨씬 쉽게 선다.
+      </p>
+
+      <h2>물건 값을 시간으로 바꾸면</h2>
+      <p>
+        진짜 시급 12,831원이면 커피 4,500원은 <span class="calc">21분</span>, 치킨 20,000원은 <span class="calc">1시간 34분</span>,
+        무선이어폰 129,000원은 <span class="calc">10시간 3분</span>입니다. 하루 8시간을 꽉 채워 일해야 10만원 남짓이 남는다는
+        감각이 생기면, 결제 버튼을 누르기 전에 한 번 더 계산하게 됩니다.
+      </p>
+      <p>
+        반대로 이 환산은 아껴야 할 지출을 찾는 데도 씁니다. 하루 한 잔씩 마시는 커피 4,500원은 한 달에 20일이면
+        90,000원, 진짜 시급으로 7시간입니다. 줄일지 말지는 본인이 정하되, 숫자를 알고 정하는 것과 모르고 정하는 것은 다릅니다.
+      </p>
+
+      <h2>이 계산이 보지 못하는 것</h2>
+      <p>
+        회사가 내는 4대보험료와 퇴직급여 충당금, 복리후생, 채용·교육 비용은 들어 있지 않습니다. 그래서 화면의 회의 비용은
+        실제보다 작습니다. 회의를 줄여 아낀 시간이 바로 매출이 되는 것도 아니므로, 절감액을 성과로 보고하지는 않습니다.
+      </p>
+      <p>
+        세금과 4대보험은 2026년 요율을 단순 적용한 추정치입니다. 부양가족 수, 비과세 식대, 상여 지급 방식, 원천징수 선택에 따라
+        실제 실수령액은 달라집니다. 정확한 값은 급여명세서의 월 실수령액을 직접 넣어 확인하세요.
+      </p>
+      <p class="fine">
+        계산 기준: 시급 = 연봉 ÷ 12 ÷ 209시간(주 40시간 + 주휴 8시간, 4.345주). 진짜 시급 = 월 실수령액 ÷ (주당 실제 투입시간 × 4.345).
+        회의 비용 = 1인 시급 × 참석자 수 × 경과 시간(초 단위). 2026년 최저임금 시간급 10,320원·월 환산 2,156,880원(209시간).
+      </p>
+    </section>
+
+    <!-- ================= FAQ ================= -->
+    <section class="card faq" aria-labelledby="faqTitle">
+      <div class="card-head">
+        <h2 id="faqTitle">자주 묻는 질문</h2>
+      </div>
+      <details>
+        <summary>회의 비용은 어떻게 계산하나요?</summary>
+        <p>참석자 수 × 1인 시급 × 회의 시간입니다. 1인 시급은 연봉을 12로 나눈 월급을 다시 209시간으로 나눠 구합니다. 이 페이지의 회의 타이머는 그 값을 1초 단위로 쌓아 보여줍니다.</p>
+      </details>
+      <details>
+        <summary>왜 하루 8시간이 아니라 209시간으로 나누나요?</summary>
+        <p>월급제에서 통상적으로 쓰는 월 소정근로시간이 209시간입니다. 주 40시간에 주휴 8시간을 더한 48시간에 4.345주를 곱한 값으로, 2026년 최저임금 고시도 월 환산액을 209시간 기준으로 계산합니다.</p>
+      </details>
+      <details>
+        <summary>진짜 시급은 어떻게 계산하나요?</summary>
+        <p>월 실수령액을 한 달 실제 투입시간으로 나눕니다. 실제 투입시간은 (계약 근무 + 야근 + 출퇴근 왕복 + 출근 준비) 주당 시간 × 4.345입니다. 점심·대기 시간을 넣으면 더 낮아집니다.</p>
+      </details>
+      <details>
+        <summary>실수령액을 모르면 어떻게 하나요?</summary>
+        <p>연봉을 넣으면 2026년 4대보험료와 근로소득세를 단순 적용해 추정합니다. 부양가족 1명, 비과세 없음, 자녀 없음을 가정한 값이라 급여명세서와 차이가 날 수 있습니다. 명세서의 월 실수령액을 직접 넣는 쪽이 정확합니다.</p>
+      </details>
+      <details>
+        <summary>계산한 값은 어디에 저장되나요?</summary>
+        <p>브라우저의 localStorage에만 저장되고 서버로 보내지 않습니다. 공유 링크를 누르면 설정값이 주소 뒤 #에 붙어 복사되며, 그 링크로 들어온 사람도 같은 조건으로 계산을 시작합니다.</p>
+      </details>
+      <details>
+        <summary>최저임금과 비교할 수 있나요?</summary>
+        <p>2026년 최저임금은 시간급 10,320원, 월 2,156,880원(209시간 기준)입니다. 진짜 시급이 이보다 낮다면 통근·준비 시간까지 넣은 값이라는 점을 감안해야 하고, 법적 판단은 통근·준비를 뺀 근로시간 기준으로 따로 확인해야 합니다.</p>
+      </details>
+    </section>
+
+    <!-- ================= 계산 기준 ================= -->
+    <section class="card" aria-labelledby="basisTitle">
+      <div class="card-head">
+        <h2 id="basisTitle">계산 기준</h2>
+        <span class="card-note">2026년 12월</span>
+      </div>
+      <ul class="basis">
+        <li>시급 = 연봉 ÷ 12 ÷ 209시간 (주 40시간 + 유급 주휴 8시간, 월 4.345주)</li>
+        <li>진짜 시급 = 월 실수령액 ÷ (계약 + 야근 + 통근 왕복 + 준비 + 점심) 주당 시간 × 4.345</li>
+        <li>회의 비용 = 1인 시급 × 참석자 수 × 경과 초. 커피 4,500원, 치킨 20,000원 기준 환산</li>
+        <li>실수령액 추정: 국민연금 4.75%, 건강보험 3.595%, 장기요양 13.14%, 고용보험 0.9%, 근로소득세·지방소득세. 부양가족 1명, 비과세 없음, 자녀 없음 가정</li>
+        <li>2026년 최저임금 시간급 10,320원 · 월 환산 2,156,880원 (고용노동부 고시 제2025-47호, 209시간 기준)</li>
+      </ul>
+      <p class="disclaimer">
+        모의계산입니다. 회사가 부담하는 4대보험료·복리후생·간접비는 포함하지 않았고, 세금은 급여 구조에 따라 달라집니다.
+        법적 판단의 근거로 쓰지 마세요.
+      </p>
+    </section>
+
+    <!-- ================= 허브 ================= -->
+    <section class="card" aria-labelledby="hubTitle">
+      <div class="card-head">
+        <h2 id="hubTitle">MonoMint의 다른 계산기</h2>
+        <a class="navlink" href="https://monomint-lab.github.io/">포털</a>
+      </div>
+      <div class="hub">
+        <a href="https://monomint-lab.github.io/Monomint.Web-Arcade/apps/02-salary-2027/">
+          연봉 실수령 비교기 <span>2026 vs 2027 →</span>
+        </a>
+        <a href="https://monomint-lab.github.io/Monomint.Web-Arcade/apps/04-quick-decision/">
+          1초 결정기 <span>고민 끝내기 →</span>
+        </a>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <p class="foot-line"><b>MonoMint</b> by Carpe.diem — 100% 오리지널 코드 · 서버 없음 · 입력값 수집 없음</p>
+      <p>모든 계산은 이 브라우저에서만 이루어지고, 설정값은 이 기기에만 저장됩니다.</p>
+      <p class="foot-links">
+        <a href="https://monomint-lab.github.io/">포털</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://github.com/Monomint-Lab/Monomint.ClipBrief" target="_blank" rel="noopener">GitHub</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://monomint-lab.github.io/Monomint.Web-Arcade/privacy.html">개인정보처리방침</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://monomint-lab.github.io/Monomint.Web-Arcade/terms.html">이용약관</a>
+      </p>
+    </footer>
+
+  </div>
 </main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<p class="sr-only" id="srStatus" aria-live="polite"></p>
+
+<noscript>
+  <p class="noscript">이 페이지는 브라우저에서 바로 계산합니다. JavaScript를 켜면 타이머와 계산기가 작동합니다.</p>
+</noscript>
+
 <script>
-(function(){
-  const btn = document.getElementById('copyResultBtn');
-  if(btn){
-    btn.addEventListener('click',function(){
-      const url = location.origin + location.pathname + location.hash;
-      navigator.clipboard.writeText(url).then(()=>{
-        const original = btn.textContent;
-        btn.textContent = '복사됨';
-        setTimeout(()=>{btn.textContent = original;},1500);
-      }).catch(()=>{
-        const textarea = document.createElement('textarea');
-        textarea.value = url;
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
-        document.body.appendChild(textarea);
-        textarea.select();
-        try{document.execCommand('copy');
-          btn.textContent = '복사됨';
-          setTimeout(()=>{btn.textContent = '링크 복사';},1500);
-        }catch(e){}
-        document.body.removeChild(textarea);
+(function () {
+  'use strict';
+
+  var STORE = 'monomint.clipbrief.v2';
+  var COFFEE = 4500;
+  var CHICKEN = 20000;
+  var WEEKS = 4.345;
+  var MONTH_HOURS = 209;
+  var MIN_WAGE = { hourly: 10320, monthly: 2156880 };
+
+  var state = {
+    mode: 'cost',
+    cost: { people: 5, unit: 'annual', pay: 5000, hourly: 19936 },
+    wage: { sal: 4000, netMode: 'auto', net: 287, hw: 40, ot: 4, cm: 5, pr: 2.5, lunch: false, item: 4500 }
+  };
+
+  var el = {};
+  ['tabCost','tabWage','panelCost','panelWage','linkHint','people','pay','hourly','unitAnnual','unitHourly',
+   'fieldPay','fieldHourly','unitHint','peopleHint','costLine','costValue','stateChip','elapsed','rateLine',
+   'paceMin','pace30','pace60','tickFill','coffeeN','chickenN','timerBtn','timerLabel','timerIcon',
+   'resetCostBtn','copyCostBtn','sal','net','netAuto','netManual','netModeNote','netHint','hw','ot','cm','pr','lunch',
+   'realHourly','contractGross','diffPct','contractNet','weeklyHours','extraHours','splitNote',
+   'item','itemChips','itemTime','itemCompare','copyWageBtn','shareWageBtn','toast','srStatus',
+   'miniBar','miniCost','miniClock','miniJump'
+  ].forEach(function (id) { el[id] = document.getElementById(id); });
+
+  var nf = new Intl.NumberFormat('ko-KR');
+
+  function num(v, dflt) {
+    var n = parseFloat(String(v).replace(/[^0-9.\-]/g, ''));
+    return isFinite(n) ? n : (dflt || 0);
+  }
+  function clamp(n, lo, hi) { return Math.min(hi, Math.max(lo, n)); }
+  function won(n) { return nf.format(Math.round(n)); }
+  function track(name, params) {
+    if (typeof window.gtag === 'function') { window.gtag('event', name, params || {}); }
+  }
+  function toast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add('is-on');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.toast.classList.remove('is-on'); }, 2400);
+    el.srStatus.textContent = msg;
+  }
+  function copyText(text, okMsg) {
+    function done() { toast(okMsg); }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+    } else { fallback(); }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); }
+      catch (e) { toast('복사하지 못했어요. 길게 눌러 선택해 주세요.'); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  /* ---------------- salary estimate (2026 rates) ---------------- */
+  function trunc10(v) { return Math.floor((v + 1e-7) / 10) * 10; }
+
+  function earnedDeduction(g) {
+    if (g <= 5000000) { return Math.floor(g * 0.70); }
+    if (g <= 15000000) { return 3500000 + Math.floor((g - 5000000) * 0.40); }
+    if (g <= 45000000) { return 8000000 + Math.floor((g - 15000000) * 0.15); }
+    if (g <= 100000000) { return 12000000 + Math.floor((g - 45000000) * 0.05); }
+    return Math.min(14750000 + Math.floor((g - 100000000) * 0.02), 20000000);
+  }
+  var BRACKETS = [
+    [14000000, 0.06, 0], [50000000, 0.15, 1260000], [88000000, 0.24, 5760000],
+    [150000000, 0.35, 15440000], [300000000, 0.38, 19940000], [500000000, 0.40, 25940000],
+    [1000000000, 0.42, 35940000], [Infinity, 0.45, 65940000]
+  ];
+  function bracketTax(base) {
+    if (base <= 0) { return 0; }
+    for (var i = 0; i < BRACKETS.length; i++) {
+      if (base <= BRACKETS[i][0]) { return Math.max(0, Math.floor(base * BRACKETS[i][1] - BRACKETS[i][2])); }
+    }
+    return 0;
+  }
+
+  /* 부양가족 1명, 비과세 없음, 자녀 없음. 회사·개인 부담 합계가 아니라 근로자 부담분만 뺀다. */
+  function estimateNet(monthlyGross) {
+    var taxable = Math.max(0, Math.round(monthlyGross));
+    if (!taxable) { return 0; }
+    var pensionBase = clamp(Math.floor(taxable / 1000) * 1000, 410000, 6590000);
+    var pension = trunc10(pensionBase * 0.0475);
+    var health = trunc10(taxable * 0.03595);
+    var ltc = trunc10(health * 0.1314);
+    var ei = trunc10(taxable * 0.009);
+    var annual = taxable * 12;
+    var taxBase = Math.max(0, annual - earnedDeduction(annual) - 1500000 - pension * 12 - (health + ltc + ei) * 12);
+    var calcTax = bracketTax(taxBase);
+    var credit = calcTax <= 1300000 ? calcTax * 0.55 : 715000 + (calcTax - 1300000) * 0.30;
+    var cap = annual <= 33000000 ? 740000 : annual <= 70000000 ? 660000 : annual <= 120000000 ? 500000 : 200000;
+    var annualTax = Math.max(0, calcTax - Math.floor(Math.min(credit, cap)));
+    var incomeTax = trunc10(annualTax / 12);
+    var localTax = trunc10(incomeTax * 0.10);
+    return Math.max(0, taxable - pension - health - ltc - ei - incomeTax - localTax);
+  }
+
+  /* ---------------- 모드 A ---------------- */
+  var timer = { running: false, elapsed: 0, t0: 0, raf: null };
+
+  function costConfig() {
+    var people = Math.round(clamp(num(el.people.value, 5), 1, 500));
+    var hourly;
+    if (state.cost.unit === 'annual') {
+      var payMan = clamp(num(el.pay.value, 5000), 0, 1000000);
+      hourly = payMan * 10000 / 12 / MONTH_HOURS;
+    } else {
+      hourly = clamp(num(el.hourly.value, 0), 0, 10000000);
+    }
+    return { people: people, hourly: hourly, perSec: hourly * people / 3600 };
+  }
+
+  function fmtClock(ms) {
+    var total = Math.floor(ms / 1000);
+    var h = Math.floor(total / 3600);
+    var m = Math.floor((total % 3600) / 60);
+    var s = total % 60;
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return h > 0 ? h + ':' + p(m) + ':' + p(s) : p(m) + ':' + p(s);
+  }
+
+  function qty(v) { return v <= 0 ? '0' : v < 0.01 ? '<0.01' : v < 10 ? v.toFixed(2) : v.toFixed(1); }
+
+  var lastCost = 0;
+  function paintCost() {
+    var c = costConfig();
+    var cost = c.perSec * (timer.elapsed / 1000);
+    var value = Math.floor(cost);
+    el.costValue.textContent = won(value);
+    el.costLine.classList.toggle('is-idle', value === 0 && !timer.running);
+    el.elapsed.textContent = fmtClock(timer.elapsed);
+    el.rateLine.textContent = c.people + '명 · 1인 시급 ' + won(c.hourly) + '원';
+    var perMin = c.hourly * c.people / 60;
+    el.paceMin.innerHTML = won(perMin) + '<i>원</i>';
+    el.pace30.innerHTML = won(perMin * 30) + '<i>원</i>';
+    el.pace60.innerHTML = won(perMin * 60) + '<i>원</i>';
+    // 초 단위로 한 번씩 차는 가는 진행 표시 (현재 1분 안에서의 위치)
+    if (el.tickFill) {
+      var frac = (timer.elapsed % 60000) / 60000;
+      el.tickFill.style.transform = 'scaleX(' + (timer.elapsed > 0 ? frac : 0) + ')';
+    }
+    el.coffeeN.textContent = qty(cost / COFFEE);
+    el.chickenN.textContent = qty(cost / CHICKEN);
+    if (el.miniCost) {
+      el.miniCost.textContent = won(value);
+      el.miniClock.textContent = fmtClock(timer.elapsed);
+      syncMini();
+    }
+    lastCost = value;
+  }
+
+  /* 화면 위쪽 미니 바: 타이머 카드가 화면 밖으로 나갔을 때만 내려온다 */
+  var stageInView = true, miniShown = false;
+  function syncMini() {
+    if (!el.miniBar) { return; }
+    var show = state.mode === 'cost' && !stageInView && (timer.running || timer.elapsed > 0);
+    if (show !== miniShown) { miniShown = show; el.miniBar.hidden = !show; }
+  }
+  if ('IntersectionObserver' in window) {
+    var stageEl = document.querySelector('#panelCost .stage');
+    if (stageEl) {
+      new IntersectionObserver(function (entries) {
+        stageInView = entries[0].isIntersecting;
+        syncMini();
+      }, { rootMargin: '-60px 0px 0px 0px' }).observe(stageEl);
+    }
+  }
+
+  function loop(now) {
+    timer.elapsed = now - timer.t0;
+    paintCost();
+    timer.raf = requestAnimationFrame(loop);
+  }
+
+  function setTimerState(mode) {
+    // mode: 'idle' | 'running' | 'paused'
+    timer.running = mode === 'running';
+    el.timerBtn.classList.toggle('btn--pause', mode === 'running');
+    el.timerBtn.classList.toggle('btn--primary', mode !== 'running');
+    el.timerLabel.textContent = mode === 'running' ? '일시정지' : mode === 'paused' ? '계속' : '시작';
+    el.timerIcon.innerHTML = mode === 'running'
+      ? '<rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/>'
+      : '<path d="M7 4.6 19 12 7 19.4V4.6Z" fill="currentColor"/>';
+    el.stateChip.textContent = mode === 'running' ? '진행 중' : mode === 'paused' ? '일시정지' : '대기';
+    el.stateChip.classList.toggle('is-live', mode === 'running');
+    el.stateChip.classList.toggle('is-paused', mode === 'paused');
+  }
+
+  function startTimer() {
+    if (timer.running) { return; }
+    timer.t0 = performance.now() - timer.elapsed;
+    timer.raf = requestAnimationFrame(loop);
+    setTimerState('running');
+    el.srStatus.textContent = '회의 비용 타이머를 시작했습니다.';
+    track('timer_start', { mode: 'cost' });
+  }
+  function pauseTimer() {
+    if (!timer.running) { return; }
+    cancelAnimationFrame(timer.raf);
+    timer.elapsed = performance.now() - timer.t0;
+    setTimerState('paused');
+    paintCost();
+    el.srStatus.textContent = '타이머를 멈췄습니다.';
+    track('timer_pause', { mode: 'cost' });
+  }
+  function resetTimer() {
+    cancelAnimationFrame(timer.raf);
+    timer.elapsed = 0;
+    setTimerState('idle');
+    paintCost();
+    toast('타이머를 초기화했어요.');
+    track('timer_reset', { mode: 'cost' });
+  }
+
+  function costSummary() {
+    var c = costConfig();
+    var cost = c.perSec * (timer.elapsed / 1000);
+    var lines = [
+      '⏱ 이 회의, ' + fmtClock(timer.elapsed) + '에 ' + won(cost) + '원',
+      '· 참석 ' + c.people + '명 · 1인 시급 ' + won(c.hourly) + '원' +
+        (state.cost.unit === 'annual' ? ' (연봉 ' + clamp(num(el.pay.value, 0), 0, 1000000) + '만원)' : ''),
+      '· 커피 ' + qty(cost / COFFEE) + '잔 · 치킨 ' + qty(cost / CHICKEN) + '마리',
+      '· 이 회의를 주 1회, 50주 하면 ' + won(cost * 50) + '원',
+      '설정 링크: ' + shareUrl()
+    ];
+    return lines.join('\n');
+  }
+
+  /* ---------------- 모드 B ---------------- */
+  function wageConfig() {
+    var salMan = clamp(num(el.sal.value, 0), 0, 1000000);
+    var weekly = clamp(num(el.hw.value, 40), 0, 168) + clamp(num(el.ot.value, 0), 0, 168) +
+                 clamp(num(el.cm.value, 0), 0, 168) + clamp(num(el.pr.value, 0), 0, 168) +
+                 (el.lunch.checked ? 5 : 0);
+    var monthlyGross = salMan * 10000 / 12;
+    var netMonthly;
+    if (state.wage.netMode === 'auto') {
+      netMonthly = estimateNet(monthlyGross);
+    } else {
+      netMonthly = clamp(num(el.net.value, 0), 0, 100000000) * 10000;
+    }
+    var monthlyHours = weekly * WEEKS;
+    var contractGross = monthlyGross / MONTH_HOURS;
+    var contractNet = netMonthly / MONTH_HOURS;
+    var real = monthlyHours > 0 ? netMonthly / monthlyHours : 0;
+    return {
+      salMan: salMan, weekly: weekly, monthlyHours: monthlyHours, netMonthly: netMonthly,
+      monthlyGross: monthlyGross, contractGross: contractGross, contractNet: contractNet, real: real,
+      diff: contractGross > 0 ? (real - contractGross) / contractGross * 100 : 0,
+      taxDrop: contractGross > 0 ? (contractNet - contractGross) / contractGross * 100 : 0,
+      timeDrop: contractNet > 0 ? (real - contractNet) / contractNet * 100 : 0,
+      extra: (monthlyHours - MONTH_HOURS) * 12
+    };
+  }
+
+  function minutesText(min) {
+    var m = Math.max(0, Math.round(min));
+    if (m < 1) { return '1분 미만'; }
+    if (m < 60) { return m + '분'; }
+    var h = Math.floor(m / 60), r = m % 60;
+    return h + '시간' + (r ? ' ' + r + '분' : '');
+  }
+
+  function paintWage() {
+    var w = wageConfig();
+    if (state.wage.netMode === 'auto') {
+      el.net.value = Math.round((w.netMonthly / 10000) * 10) / 10;
+      el.netHint.textContent = '추정 ' + won(w.netMonthly) + '원';
+    } else {
+      el.netHint.textContent = '명세서 기준';
+    }
+    el.realHourly.textContent = won(w.real);
+    el.contractGross.textContent = won(w.contractGross);
+    el.contractNet.textContent = won(w.contractNet);
+    el.diffPct.textContent = (w.diff >= 0 ? '+' : '') + w.diff.toFixed(1) + '%';
+    el.diffPct.classList.toggle('is-down', w.diff < 0);
+    el.weeklyHours.textContent = (Math.round(w.weekly * 10) / 10);
+    el.extraHours.textContent = won(w.extra);
+    el.splitNote.textContent = '세금 ' + w.taxDrop.toFixed(1) + '% · 시간 ' + w.timeDrop.toFixed(1) + '% · 월 실수령 ' + won(w.netMonthly) + '원';
+    el.splitNote.dataset.net = String(Math.round(w.netMonthly));
+
+    var amount = clamp(num(el.item.value, 0), 0, 100000000);
+    if (w.real > 0) {
+      el.itemTime.textContent = minutesText(amount / w.real * 60);
+      el.itemCompare.textContent = '계약서 시급(세전)으로는 ' + minutesText(w.contractGross > 0 ? amount / w.contractGross * 60 : 0) +
+        ' · 2026 최저임금 시급(10,320원)으로는 ' + minutesText(amount / MIN_WAGE.hourly * 60);
+    } else {
+      el.itemTime.textContent = '—';
+      el.itemCompare.textContent = '근무 시간을 1시간 이상 넣어 주세요.';
+    }
+  }
+
+  function wageSummary() {
+    var w = wageConfig();
+    var amount = clamp(num(el.item.value, 0), 0, 100000000);
+    var lines = [
+      '₩ 내 진짜 시급 ' + won(w.real) + '원',
+      '· 연봉 ' + w.salMan + '만원 → 월 실수령 ' + won(w.netMonthly) + '원' + (state.wage.netMode === 'auto' ? ' (추정)' : ''),
+      '· 계약서 시급 ' + won(w.contractGross) + '원(세전) / ' + won(w.contractNet) + '원(세후)',
+      '· 주 실제 투입 ' + (Math.round(w.weekly * 10) / 10) + '시간 = 월 ' + (Math.round(w.monthlyHours * 10) / 10) + '시간',
+      '· 계약서보다 ' + w.diff.toFixed(1) + '% · 1년에 ' + won(w.extra) + '시간 더 일함',
+      '· ' + won(amount) + '원 = ' + minutesText(w.real > 0 ? amount / w.real * 60 : 0) + ' 노동',
+      '설정 링크: ' + shareUrl()
+    ];
+    return lines.join('\n');
+  }
+
+  /* ---------------- URL hash & storage ---------------- */
+  function stateParams() {
+    var p = new URLSearchParams();
+    p.set('mode', state.mode);
+    if (state.mode === 'cost') {
+      p.set('n', String(Math.round(clamp(num(el.people.value, 5), 1, 500))));
+      p.set('u', state.cost.unit);
+      if (state.cost.unit === 'annual') { p.set('pay', String(clamp(num(el.pay.value, 0), 0, 1000000))); }
+      else { p.set('hr', String(clamp(num(el.hourly.value, 0), 0, 10000000))); }
+    } else {
+      p.set('sal', String(clamp(num(el.sal.value, 0), 0, 1000000)));
+      p.set('nm', state.wage.netMode);
+      if (state.wage.netMode === 'manual') { p.set('net', String(clamp(num(el.net.value, 0), 0, 100000000))); }
+      p.set('hw', String(num(el.hw.value, 0)));
+      p.set('ot', String(num(el.ot.value, 0)));
+      p.set('cm', String(num(el.cm.value, 0)));
+      p.set('pr', String(num(el.pr.value, 0)));
+      if (el.lunch.checked) { p.set('ln', '1'); }
+      p.set('it', String(clamp(num(el.item.value, 0), 0, 100000000)));
+    }
+    return p.toString();
+  }
+
+  function syncHash() {
+    var qs = stateParams();
+    try { history.replaceState(null, '', '#' + qs); } catch (e) {}
+  }
+
+  function shareUrl() {
+    return location.origin + location.pathname + '#' + stateParams() + '&s=1';
+  }
+
+  function applyParams(qs) {
+    var p = new URLSearchParams(qs);
+    if (!p.has('mode')) { return false; }
+    var mode = p.get('mode') === 'wage' ? 'wage' : 'cost';
+    state.mode = mode;
+    if (mode === 'cost') {
+      if (p.has('n')) { el.people.value = clamp(num(p.get('n'), 5), 1, 500); }
+      if (p.get('u') === 'hourly') { state.cost.unit = 'hourly'; }
+      if (p.has('pay')) { el.pay.value = clamp(num(p.get('pay'), 5000), 0, 1000000); }
+      if (p.has('hr')) { el.hourly.value = clamp(num(p.get('hr'), 0), 0, 10000000); }
+    } else {
+      if (p.has('sal')) { el.sal.value = clamp(num(p.get('sal'), 4000), 0, 1000000); }
+      if (p.get('nm') === 'manual') { state.wage.netMode = 'manual'; if (p.has('net')) { el.net.value = clamp(num(p.get('net'), 0), 0, 100000000); } }
+      ['hw', 'ot', 'cm', 'pr'].forEach(function (k) {
+        if (p.has(k)) {
+          var id = k === 'hw' ? 'hw' : k === 'ot' ? 'ot' : k === 'cm' ? 'cm' : 'pr';
+          el[id].value = clamp(num(p.get(k), 0), 0, 168);
+        }
       });
+      if (p.get('ln') === '1') { el.lunch.checked = true; }
+      if (p.has('it')) { el.item.value = clamp(num(p.get('it'), 4500), 0, 100000000); }
+    }
+    el.linkHint.hidden = p.get('s') !== '1';
+    return true;
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORE, JSON.stringify({
+        mode: state.mode, cost: state.cost,
+        wage: {
+          sal: num(el.sal.value, 4000), netMode: state.wage.netMode, net: num(el.net.value, 0),
+          hw: num(el.hw.value, 40), ot: num(el.ot.value, 0), cm: num(el.cm.value, 0),
+          pr: num(el.pr.value, 0), lunch: el.lunch.checked, item: num(el.item.value, 4500)
+        },
+        costValues: { people: num(el.people.value, 5), pay: num(el.pay.value, 5000), hourly: num(el.hourly.value, 0) }
+      }));
+    } catch (e) {}
+  }
+
+  function restore() {
+    var raw;
+    try { raw = localStorage.getItem(STORE); } catch (e) { return false; }
+    if (!raw) { return false; }
+    var s;
+    try { s = JSON.parse(raw); } catch (e) { return false; }
+    if (s.mode === 'wage') { state.mode = 'wage'; }
+    if (s.cost && (s.cost.unit === 'hourly' || s.cost.unit === 'annual')) { state.cost.unit = s.cost.unit; }
+    if (s.wage) {
+      if (s.wage.netMode === 'manual') { state.wage.netMode = 'manual'; }
+      if (s.wage.sal) { el.sal.value = s.wage.sal; }
+      if (s.wage.hw) { el.hw.value = s.wage.hw; }
+      if (typeof s.wage.ot === 'number') { el.ot.value = s.wage.ot; }
+      if (typeof s.wage.cm === 'number') { el.cm.value = s.wage.cm; }
+      if (typeof s.wage.pr === 'number') { el.pr.value = s.wage.pr; }
+      el.lunch.checked = !!s.wage.lunch;
+      if (s.wage.item) { el.item.value = s.wage.item; }
+      if (s.wage.net) { el.net.value = s.wage.net; }
+    }
+    if (s.costValues) {
+      if (s.costValues.people) { el.people.value = s.costValues.people; }
+      if (s.costValues.pay) { el.pay.value = s.costValues.pay; }
+      if (s.costValues.hourly) { el.hourly.value = s.costValues.hourly; }
+    }
+    return true;
+  }
+
+  /* ---------------- mode switch & paint ---------------- */
+  function setMode(mode, opts) {
+    state.mode = mode;
+    var isCost = mode === 'cost';
+    el.panelCost.hidden = !isCost;
+    el.panelWage.hidden = isCost;
+    el.tabCost.setAttribute('aria-pressed', String(isCost));
+    el.tabWage.setAttribute('aria-pressed', String(!isCost));
+    if (isCost) { paintCost(); } else { paintWage(); }
+    syncMini();
+    if (!opts || !opts.silent) { syncHash(); }
+  }
+
+  function syncPeopleChips() {
+    var v = String(Math.round(clamp(num(el.people.value, 5), 1, 500)));
+    document.querySelectorAll('[data-people]').forEach(function (x) {
+      x.setAttribute('aria-pressed', String(x.getAttribute('data-people') === v));
+    });
+  }
+  function syncItemChips() {
+    var v = String(clamp(num(el.item.value, 0), 0, 100000000));
+    document.querySelectorAll('[data-amount]').forEach(function (x) {
+      x.setAttribute('aria-pressed', String(x.getAttribute('data-amount') === v));
     });
   }
 
-  const mdBtn = document.getElementById('copyMarkdownBtn');
-  if(mdBtn){
-    mdBtn.addEventListener('click',function(){
-      const summaryEl = document.getElementById('result-summary');
-      const text = summaryEl ? summaryEl.innerText : document.title;
-      const markdown = '### MonoMint ClipBrief 요약\n\n' + text;
-      navigator.clipboard.writeText(markdown).then(()=>{
-        const original = mdBtn.textContent;
-        mdBtn.textContent = '마크다운 복사됨';
-        setTimeout(()=>{mdBtn.textContent = original;},1500);
-      }).catch(()=>{
-        const textarea = document.createElement('textarea');
-        textarea.value = markdown;
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
-        document.body.appendChild(textarea);
-        textarea.select();
-        try{document.execCommand('copy');
-          mdBtn.textContent = '마크다운 복사됨';
-          setTimeout(()=>{mdBtn.textContent = '요약문 마크다운 복사';},1500);
-        }catch(e){}
-        document.body.removeChild(textarea);
-      });
-    });
+  function setUnit(unit) {
+    state.cost.unit = unit;
+    var annual = unit === 'annual';
+    el.unitAnnual.setAttribute('aria-pressed', String(annual));
+    el.unitHourly.setAttribute('aria-pressed', String(!annual));
+    el.fieldPay.hidden = !annual;
+    el.fieldHourly.hidden = annual;
+    el.unitHint.textContent = annual ? '세전 연봉' : '계산된 시급';
+    if (!annual && (!num(el.hourly.value, 0))) {
+      el.hourly.value = Math.round(num(el.pay.value, 5000) * 10000 / 12 / MONTH_HOURS);
+    }
+    paintCost();
   }
 
-  const fullBtn = document.getElementById('copyFullBtn');
-  if(fullBtn){
-    fullBtn.addEventListener('click',function(){
-      const summaryEl = document.getElementById('result-summary');
-      const text = summaryEl ? summaryEl.innerText : document.title;
-      navigator.clipboard.writeText(text).then(()=>{
-        const original = fullBtn.textContent;
-        fullBtn.textContent = '복사됨';
-        setTimeout(()=>{fullBtn.textContent = original;},1500);
-      }).catch(()=>{
-        const textarea = document.createElement('textarea');
-        textarea.value = text;
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
-        document.body.appendChild(textarea);
-        textarea.select();
-        try{document.execCommand('copy');
-          fullBtn.textContent = '복사됨';
-          setTimeout(()=>{fullBtn.textContent = '전체 복사';},1500);
-        }catch(e){}
-        document.body.removeChild(textarea);
-      });
-    });
+  function setNetMode(mode) {
+    state.wage.netMode = mode;
+    var auto = mode === 'auto';
+    el.netAuto.setAttribute('aria-pressed', String(auto));
+    el.netManual.setAttribute('aria-pressed', String(!auto));
+    el.net.disabled = auto;
+    el.netModeNote.textContent = auto ? '자동 추정' : '직접 입력';
+    paintWage();
   }
+
+  /* ---------------- wire up ---------------- */
+  // 가이드 앵커는 상태 해시(#mode=...)를 지우지 않도록 스크롤로 처리
+  document.querySelectorAll('a.navlink[href="#guide"]').forEach(function (a) {
+    a.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.getElementById('guide').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    });
+  });
+
+  el.tabCost.addEventListener('click', function () { setMode('cost'); track('mode_switch', { mode: 'cost' }); });
+  el.tabWage.addEventListener('click', function () { setMode('wage'); track('mode_switch', { mode: 'wage' }); });
+  el.unitAnnual.addEventListener('click', function () { setUnit('annual'); syncHash(); save(); });
+  el.unitHourly.addEventListener('click', function () { setUnit('hourly'); syncHash(); save(); });
+  el.netAuto.addEventListener('click', function () { setNetMode('auto'); syncHash(); save(); });
+  el.netManual.addEventListener('click', function () {
+    el.net.value = Math.round(estimateNet(num(el.sal.value, 4000) * 10000 / 12) / 10000 * 10) / 10;
+    setNetMode('manual');
+    syncHash(); save();
+  });
+
+  el.timerBtn.addEventListener('click', function () {
+    if (timer.running) { pauseTimer(); } else { startTimer(); }
+  });
+  el.resetCostBtn.addEventListener('click', resetTimer);
+  el.miniJump.addEventListener('click', function () {
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelector('#panelCost .stage').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+  });
+  el.copyCostBtn.addEventListener('click', function () {
+    copyText(costSummary(), '회의 비용 요약을 복사했어요.');
+    track('timer_copy', { mode: 'cost' });
+  });
+
+  document.querySelectorAll('[data-people]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      el.people.value = b.getAttribute('data-people');
+      syncPeopleChips();
+      paintCost(); save(); syncHash();
+    });
+  });
+
+  el.itemChips.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-amount]');
+    if (!b) { return; }
+    el.item.value = b.getAttribute('data-amount');
+    syncItemChips();
+    paintWage(); save(); syncHash();
+  });
+
+  ['people', 'pay', 'hourly'].forEach(function (id) {
+    el[id].addEventListener('input', function () {
+      if (id === 'people') { syncPeopleChips(); }
+      paintCost(); save();
+    });
+    el[id].addEventListener('change', syncHash);
+  });
+  ['sal', 'net', 'hw', 'ot', 'cm', 'pr', 'item'].forEach(function (id) {
+    el[id].addEventListener('input', function () {
+      if (id === 'item') { syncItemChips(); }
+      paintWage(); save();
+    });
+    el[id].addEventListener('change', syncHash);
+  });
+  el.lunch.addEventListener('change', function () { paintWage(); save(); syncHash(); });
+
+  el.copyWageBtn.addEventListener('click', function () {
+    copyText(wageSummary(), '진짜 시급 요약을 복사했어요.');
+    track('wage_copy', { mode: 'wage' });
+  });
+  el.shareWageBtn.addEventListener('click', function () {
+    var url = shareUrl();
+    copyText(url, '설정 링크를 복사했어요. 붙여넣으면 같은 조건으로 열립니다.');
+    track('share_link', { mode: state.mode });
+  });
+
+  window.addEventListener('hashchange', function () {
+    if (applyParams(location.hash.slice(1))) {
+      if (state.cost.unit === 'hourly') { setUnit('hourly'); } else { setUnit('annual'); }
+      setNetMode(state.wage.netMode);
+      setMode(state.mode, { silent: true });
+    }
+  });
+
+  /* ---------------- boot ---------------- */
+  var fromHash = applyParams(location.hash.slice(1));
+  if (!fromHash) { restore(); }
+  if (state.cost.unit === 'hourly') { setUnit('hourly'); } else { setUnit('annual'); }
+  setNetMode(state.wage.netMode);
+  setTimerState('idle');
+  paintCost();
+  setMode(state.mode, { silent: true });
+  if (!fromHash) { syncHash(); }
+
+  // 첫 화면 기본값이 칩과 어긋나지 않게
+  syncPeopleChips();
+  syncItemChips();
+
+  track('app_ready', { app: 'clipbrief-cost-timer', mode: state.mode });
 })();
 </script>
 </body>
