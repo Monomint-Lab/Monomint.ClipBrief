@@ -1145,7 +1145,7 @@ h1 em{font-style:normal;color:var(--mm-mint)}
    'resetCostBtn','copyCostBtn','sal','net','netAuto','netManual','netModeNote','netHint','hw','ot','cm','pr','lunch',
    'realHourly','contractGross','diffPct','contractNet','weeklyHours','extraHours','splitNote',
    'item','itemChips','itemTime','itemCompare','copyWageBtn','shareWageBtn','toast','srStatus',
-   'miniBar','miniCost','miniClock','miniJump','shareKakaoBtn','shareLinkBtn'
+   'miniBar','miniCost','miniClock','miniJump','shareKakaoBtn','shareLinkBtn','shareKakaoLiveBtn'
   ].forEach(function (id) { el[id] = document.getElementById(id); });
 
   var nf = new Intl.NumberFormat('ko-KR');
@@ -1201,6 +1201,15 @@ h1 em{font-style:normal;color:var(--mm-mint)}
         copyText(url, '링크를 복사했어요. 카카오톡에 붙여넣어 주세요.');
       }
       track('share_kakao');
+    });
+  }
+  if (el.shareKakaoLiveBtn) {
+    el.shareKakaoLiveBtn.addEventListener('click', function () {
+      var costText = el.costValue ? el.costValue.textContent : '0원';
+      var wageText = el.realHourly ? el.realHourly.textContent : '0원';
+      var text = '[MonoMint ClipBrief]\n실시간 누적 비용: ' + costText + '\n현재 시급: ' + wageText + '\n' + window.location.href;
+      copyText(text, '실시간 누적 비용과 시급을 복사했어요. 카카오톡에 붙여넣어 주세요.');
+      track('share_kakao_live');
     });
   }
 
