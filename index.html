@@ -342,11 +342,11 @@ h1 em{font-style:normal;color:var(--mm-mint)}
   position:absolute;right:14px;font-style:normal;font-size:12px;font-weight:700;color:var(--mm-dim);pointer-events:none;
 }
 .field-hint{margin:0;font-size:11.5px;color:var(--mm-dim);line-height:1.6}
-.fields-2{display:grid;grid-template-columns:1fr 1fr;column-gap:10px;row-gap:13px}
+.fields-2{display:grid;grid-template-columns:1fr 1fr;column-gap:10px;row-gap:13px;align-items:end}
 .fields-2 .field + .field{margin-top:0}
 .fields-2 .input-wrap input{font-size:16px;padding-right:38px;padding-left:12px}
 .fields-2 .input-wrap .unit{right:12px}
-@media (max-width:359px){.fields-2{grid-template-columns:1fr}.fields-2 .field + .field{margin-top:10px}}
+@media (max-width:300px){.fields-2{grid-template-columns:1fr}.fields-2 .field + .field{margin-top:10px}}
 
 /* unit / net mode row */
 .switch-row{
@@ -844,7 +844,7 @@ h1 em{font-style:normal;color:var(--mm-mint)}
               </span>
             </label>
             <label class="field" id="fieldNet">
-              <span class="field-label">월 실수령 <small id="netHint">추정 287만원</small></span>
+              <span class="field-label">월 실수령 <small id="netHint">287만원</small></span>
               <span class="input-wrap">
                 <input id="net" type="number" inputmode="numeric" min="0" max="100000" step="10" value="287" disabled>
                 <i class="unit">만원</i>
@@ -1388,7 +1388,7 @@ h1 em{font-style:normal;color:var(--mm-mint)}
     var w = wageConfig();
     if (state.wage.netMode === 'auto') {
       el.net.value = Math.round((w.netMonthly / 10000) * 10) / 10;
-      el.netHint.textContent = '추정 ' + won(w.netMonthly) + '원';
+      el.netHint.textContent = won(w.netMonthly) + '원';
     } else {
       el.netHint.textContent = '명세서 기준';
     }
