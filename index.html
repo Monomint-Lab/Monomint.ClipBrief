@@ -1234,6 +1234,24 @@ h1 em{font-style:normal;color:var(--mm-mint)}
     });
   }
   if (el.shareLinkBtn) {
+    var shareTwBtn = document.createElement('button');
+    shareTwBtn.type = 'button';
+    shareTwBtn.id = 'shareTwitterBtn';
+    shareTwBtn.style.cssText = 'flex:1;min-width:140px;min-height:44px;background:rgba(255,255,255,0.06);color:#f4f6f8;border:1px solid rgba(255,255,255,0.12);border-radius:6px;font-weight:700;cursor:pointer;';
+    shareTwBtn.textContent = '트위터 공유';
+    if (el.shareLinkBtn.parentNode) {
+      el.shareLinkBtn.parentNode.insertBefore(shareTwBtn, el.shareLinkBtn.nextSibling);
+    }
+    shareTwBtn.addEventListener('click', function () {
+      var costText = el.costValue ? el.costValue.textContent : '0원';
+      var url = window.location.href;
+      var text = '이 회의 얼마짜리? 현재 누적 비용: ' + costText;
+      var twUrl = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url);
+      window.open(twUrl, '_blank');
+      track('share_twitter');
+    });
+  }
+  if (el.shareLinkBtn) {
     var shareSmsBtn = document.createElement('button');
     shareSmsBtn.type = 'button';
     shareSmsBtn.id = 'shareSmsBtn';
