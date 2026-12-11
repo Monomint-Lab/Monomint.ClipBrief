@@ -1209,6 +1209,20 @@ h1 em{font-style:normal;color:var(--mm-mint)}
     });
   }
   if (el.shareLinkBtn) {
+    var shareCopyBtn = document.createElement('button');
+    shareCopyBtn.type = 'button';
+    shareCopyBtn.id = 'shareCopyBtn';
+    shareCopyBtn.style.cssText = 'flex:1;min-width:140px;min-height:44px;background:#38f2c7;color:#060809;border:1px solid #38f2c7;border-radius:6px;font-weight:700;cursor:pointer;';
+    shareCopyBtn.textContent = '링크 복사';
+    if (el.shareLinkBtn.parentNode) {
+      el.shareLinkBtn.parentNode.insertBefore(shareCopyBtn, el.shareLinkBtn);
+    }
+    shareCopyBtn.addEventListener('click', function () {
+      copyText(window.location.href, '주소를 클립보드에 복사했어요.');
+      track('share_link_copy');
+    });
+  }
+  if (el.shareLinkBtn) {
     var shareLiBtn = document.createElement('button');
     shareLiBtn.type = 'button';
     shareLiBtn.id = 'shareLinkedinBtn';
