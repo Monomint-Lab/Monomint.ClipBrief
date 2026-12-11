@@ -27,6 +27,19 @@
 <link rel="canonical" href="https://monomint-lab.github.io/Monomint.ClipBrief/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23060809'/%3E%3Cpath d='M11 34V14l13 13 13-13v20' fill='none' stroke='%2338f2c7' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 
+<script>
+// 실시간 회의 비용 갱신 스크립트
+document.addEventListener('DOMContentLoaded', () => {
+  const hourlyInput = document.querySelector('#hourly');
+  const costDisplay = document.querySelector('#cost');
+  if (hourlyInput && costDisplay) {
+    hourlyInput.addEventListener('input', () => {
+      const val = parseFloat(hourlyInput.value) || 0;
+      costDisplay.textContent = val.toLocaleString();
+    });
+  }
+});
+</script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
