@@ -196,7 +196,10 @@ body{
     <div class="panel" id="result-panel">
       <div class="panel-head">
         <h2>결과 요약</h2>
-        <button class="copy-btn" id="copyResultBtn" aria-label="링크 복사">링크 복사</button>
+        <div style="display:flex; gap:8px;">
+          <button class="copy-btn" id="copyFullBtn" style="background:var(--mm-bg-2); color:var(--mm-mint); border:1px solid var(--mm-mint);">전체 복사</button>
+          <button class="copy-btn" id="copyResultBtn" aria-label="링크 복사">링크 복사</button>
+        </div>
       </div>
       <div id="result-summary">
         <!-- 계산된 결과가 여기 삽입됩니다 -->
@@ -254,6 +257,31 @@ body{
         try{document.execCommand('copy');
           mdBtn.textContent = '마크다운 복사됨';
           setTimeout(()=>{mdBtn.textContent = '요약문 마크다운 복사';},1500);
+        }catch(e){}
+        document.body.removeChild(textarea);
+      });
+    });
+  }
+
+  const fullBtn = document.getElementById('copyFullBtn');
+  if(fullBtn){
+    fullBtn.addEventListener('click',function(){
+      const summaryEl = document.getElementById('result-summary');
+      const text = summaryEl ? summaryEl.innerText : document.title;
+      navigator.clipboard.writeText(text).then(()=>{
+        const original = fullBtn.textContent;
+        fullBtn.textContent = '복사됨';
+        setTimeout(()=>{fullBtn.textContent = original;},1500);
+      }).catch(()=>{
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try{document.execCommand('copy');
+          fullBtn.textContent = '복사됨';
+          setTimeout(()=>{fullBtn.textContent = '전체 복사';},1500);
         }catch(e){}
         document.body.removeChild(textarea);
       });
