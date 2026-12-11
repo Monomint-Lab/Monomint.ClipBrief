@@ -1201,11 +1201,10 @@ h1 em{font-style:normal;color:var(--mm-mint)}
   if (el.shareKakaoBtn) {
     el.shareKakaoBtn.addEventListener('click', function () {
       var costText = el.costValue ? el.costValue.textContent : '0원';
-      var text = '현재 회의 누적 비용: ' + costText + ' — 이 회의 얼마짜리? · 내 진짜 시급 계산기';
-      var url = window.location.href;
-      var twUrl = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url);
-      window.open(twUrl, '_blank');
-      track('share_twitter');
+      var wageText = el.realHourly ? el.realHourly.textContent : '0원';
+      var text = '[MonoMint ClipBrief]\n실시간 누적 비용: ' + costText + '\n현재 시급: ' + wageText + '\n' + window.location.href;
+      copyText(text, '실시간 누적 비용과 시급을 복사했어요. 카카오톡에 붙여넣어 주세요.');
+      track('share_kakao');
     });
   }
   if (el.shareLinkBtn) {
