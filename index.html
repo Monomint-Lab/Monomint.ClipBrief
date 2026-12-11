@@ -1278,6 +1278,11 @@ h1 em{font-style:normal;color:var(--mm-mint)}
       var costText = el.costValue ? el.costValue.textContent : '0원';
       var text = '[MonoMint ClipBrief] 회의 비용 결과: ' + costText + ' (' + window.location.href + ')';
       copyText(text, '회의 비용 결과를 복사했어요.');
+      var originalHTML = costCopyBtn.innerHTML;
+      costCopyBtn.textContent = '복사됨!';
+      setTimeout(function() {
+        costCopyBtn.innerHTML = originalHTML;
+      }, 1000);
       track('share_cost_text_copy');
     });
   }
