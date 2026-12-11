@@ -34,6 +34,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const costDisplay = document.querySelector('#cost');
   const timeDisplay = document.querySelector('#meetingTime');
   let seconds = 0;
+  if (hourlyInput) hourlyInput.value = '30000';
+  if (costDisplay) costDisplay.textContent = '30,000';
   
   setInterval(() => {
     seconds++;
