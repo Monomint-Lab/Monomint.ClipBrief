@@ -1072,6 +1072,16 @@ h1 em{font-style:normal;color:var(--mm-mint)}
     </section>
 
     <!-- ================= 허브 ================= -->
+    <section class="card" aria-labelledby="shareTitle">
+      <div class="card-head">
+        <h2 id="shareTitle">이 결과 공유하기</h2>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="button" id="shareKakaoBtn" style="flex:1;min-width:140px;min-height:44px;background:#38f2c7;color:#060809;border:0;border-radius:6px;font-weight:700;cursor:pointer;">카카오톡 공유</button>
+        <button type="button" id="shareLinkBtn" style="flex:1;min-width:140px;min-height:44px;background:rgba(255,255,255,0.06);color:#f4f6f8;border:1px solid rgba(255,255,255,0.12);border-radius:6px;font-weight:700;cursor:pointer;">링크 복사</button>
+      </div>
+    </section>
+
     <section class="card" aria-labelledby="hubTitle">
       <div class="card-head">
         <h2 id="hubTitle">MonoMint의 다른 계산기</h2>
@@ -1135,7 +1145,7 @@ h1 em{font-style:normal;color:var(--mm-mint)}
    'resetCostBtn','copyCostBtn','sal','net','netAuto','netManual','netModeNote','netHint','hw','ot','cm','pr','lunch',
    'realHourly','contractGross','diffPct','contractNet','weeklyHours','extraHours','splitNote',
    'item','itemChips','itemTime','itemCompare','copyWageBtn','shareWageBtn','toast','srStatus',
-   'miniBar','miniCost','miniClock','miniJump'
+   'miniBar','miniCost','miniClock','miniJump','shareKakaoBtn','shareLinkBtn'
   ].forEach(function (id) { el[id] = document.getElementById(id); });
 
   var nf = new Intl.NumberFormat('ko-KR');
@@ -1173,6 +1183,25 @@ h1 em{font-style:normal;color:var(--mm-mint)}
       catch (e) { toast('복사하지 못했어요. 길게 눌러 선택해 주세요.'); }
       document.body.removeChild(ta);
     }
+  }
+
+  if (el.shareLinkBtn) {
+    el.shareLinkBtn.addEventListener('click', function () {
+      copyText(window.location.href, '링크를 복사했어요.');
+      track('share_link');
+    });
+  }
+  if (el.shareKakaoBtn) {
+    el.shareKakaoBtn.addEventListener('click', function () {
+      var title = '이 회의 얼마짜리? · 내 진짜 시급 계산기';
+      var url = window.location.href;
+      if (navigator.share) {
+        navigator.share({ title: title, url: url }).catch(function(){});
+      } else {
+        copyText(url, '링크를 복사했어요. 카카오톡에 붙여넣어 주세요.');
+      }
+      track('share_kakao');
+    });
   }
 
   /* ---------------- salary estimate (2026 rates) ---------------- */
