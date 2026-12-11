@@ -676,7 +676,7 @@ h1 em{font-style:normal;color:var(--mm-mint)}
       </span>
     </a>
     <div class="top-right">
-      <span class="pill">v2.1.0</span>
+      <span class="pill">v2.1.1</span>
       <a class="navlink" href="#guide">가이드</a>
     </div>
   </div>
@@ -1151,7 +1151,7 @@ h1 em{font-style:normal;color:var(--mm-mint)}
    'paceMin','pace30','pace60','tickFill','coffeeN','chickenN','timerBtn','timerLabel','timerIcon',
    'resetCostBtn','copyCostBtn','sal','net','netAuto','netManual','netModeNote','netHint','hw','ot','cm','pr','lunch',
    'realHourly','contractGross','diffPct','contractNet','weeklyHours','extraHours','splitNote',
-   'item','itemChips','itemTime','itemCompare','copyWageBtn','shareWageBtn','toast','srStatus',
+   'item','itemChips','itemTime','itemCompare','copyWageBtn','resetWageBtn','toast','srStatus',
    'miniBar','miniCost','miniClock','miniJump','shareKakaoBtn','shareLinkBtn','shareKakaoLiveBtn'
   ].forEach(function (id) { el[id] = document.getElementById(id); });
 
@@ -1753,11 +1753,32 @@ h1 em{font-style:normal;color:var(--mm-mint)}
     copyText(wageSummary(), '진짜 시급 요약을 복사했어요.');
     track('wage_copy', { mode: 'wage' });
   });
-  el.shareWageBtn.addEventListener('click', function () {
-    var url = shareUrl();
-    copyText(url, '설정 링크를 복사했어요. 붙여넣으면 같은 조건으로 열립니다.');
-    track('share_link', { mode: state.mode });
-  });
+  // 입력 초기화(#resetWageBtn) — 시급 화면의 입력을 첫 값으로 되돌린다.
+  // (설정 링크 복사 버튼은 공유 영역으로 옮겨져 이 화면에는 없다. 있으면 그대로 붙인다.)
+  function resetWage() {
+    el.sal.value = 4000;
+    el.hw.value = 40;
+    el.ot.value = 4;
+    el.cm.value = 5;
+    el.pr.value = 2.5;
+    el.lunch.checked = false;
+    el.item.value = 4500;
+    setNetMode('auto');
+    paintWage();
+    syncItemChips();
+    save();
+    syncHash();
+    toast('시급 입력을 처음 값으로 되돌렸어요.');
+    track('wage_reset', { mode: 'wage' });
+  }
+  if (el.resetWageBtn) { el.resetWageBtn.addEventListener('click', resetWage); }
+  if (el.shareWageBtn) {
+    el.shareWageBtn.addEventListener('click', function () {
+      var url = shareUrl();
+      copyText(url, '설정 링크를 복사했어요. 붙여넣으면 같은 조건으로 열립니다.');
+      track('share_link', { mode: state.mode });
+    });
+  }
 
   window.addEventListener('hashchange', function () {
     if (applyParams(location.hash.slice(1))) {
