@@ -28,10 +28,22 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23060809'/%3E%3Cpath d='M11 34V14l13 13 13-13v20' fill='none' stroke='%2338f2c7' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 
 <script>
-// 실시간 회의 비용 갱신 스크립트
+// 실시간 회의 비용 및 체류 시간 갱신 스크립트
 document.addEventListener('DOMContentLoaded', () => {
   const hourlyInput = document.querySelector('#hourly');
   const costDisplay = document.querySelector('#cost');
+  const timeDisplay = document.querySelector('#meetingTime');
+  let seconds = 0;
+  
+  setInterval(() => {
+    seconds++;
+    if (timeDisplay) {
+      const m = Math.floor(seconds / 60);
+      const s = seconds % 60;
+      timeDisplay.textContent = `${m}분 ${s < 10 ? '0' : ''}${s}초`;
+    }
+  }, 1000);
+
   if (hourlyInput && costDisplay) {
     hourlyInput.addEventListener('input', () => {
       const val = parseFloat(hourlyInput.value) || 0;
@@ -40,6 +52,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 </script>
+<div style="padding:8px 16px;background:rgba(255,255,255,0.03);border-bottom:1px solid rgba(255,255,255,0.06);font-size:13px;display:flex;justify-content:space-between;color:#f4f6f8;">
+  <span>회의 체류 시간</span>
+  <span id="meetingTime" style="color:#38f2c7;font-weight:700;">0분 00초</span>
+</div>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
