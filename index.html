@@ -1270,14 +1270,14 @@ h1 em{font-style:normal;color:var(--mm-mint)}
     costCopyBtn.type = 'button';
     costCopyBtn.id = 'costCopyBtn';
     costCopyBtn.style.cssText = 'flex:1;min-width:140px;min-height:44px;background:rgba(56,242,199,0.15);color:#38f2c7;border:1px solid rgba(56,242,199,0.3);border-radius:6px;font-weight:700;cursor:pointer;';
-    costCopyBtn.textContent = '회의 비용 텍스트 복사';
+    costCopyBtn.textContent = '회의 비용 계산 결과 복사';
     if (el.shareLinkBtn.parentNode) {
       el.shareLinkBtn.parentNode.insertBefore(costCopyBtn, el.shareLinkBtn);
     }
     costCopyBtn.addEventListener('click', function () {
       var costText = el.costValue ? el.costValue.textContent : '0원';
       var text = '[MonoMint ClipBrief] 회의 비용: ' + costText + ' (' + window.location.href + ')';
-      copyText(text, '회의 비용 텍스트를 복사했어요.');
+      copyText(text, '회의 비용 계산 결과를 복사했어요.');
       track('share_cost_text_copy');
     });
   }
