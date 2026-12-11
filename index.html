@@ -1193,14 +1193,28 @@ h1 em{font-style:normal;color:var(--mm-mint)}
   }
   if (el.shareKakaoBtn) {
     el.shareKakaoBtn.addEventListener('click', function () {
-      var title = '이 회의 얼마짜리? · 내 진짜 시급 계산기';
+      var costText = el.costValue ? el.costValue.textContent : '0원';
+      var text = '현재 회의 누적 비용: ' + costText + ' — 이 회의 얼마짜리? · 내 진짜 시급 계산기';
       var url = window.location.href;
-      if (navigator.share) {
-        navigator.share({ title: title, url: url }).catch(function(){});
-      } else {
-        copyText(url, '링크를 복사했어요. 카카오톡에 붙여넣어 주세요.');
-      }
-      track('share_kakao');
+      var twUrl = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url);
+      window.open(twUrl, '_blank');
+      track('share_twitter');
+    });
+  }
+  if (el.shareLinkBtn) {
+    var shareLiBtn = document.createElement('button');
+    shareLiBtn.type = 'button';
+    shareLiBtn.id = 'shareLinkedinBtn';
+    shareLiBtn.style.cssText = 'flex:1;min-width:140px;min-height:44px;background:rgba(255,255,255,0.06);color:#f4f6f8;border:1px solid rgba(255,255,255,0.12);border-radius:6px;font-weight:700;cursor:pointer;';
+    shareLiBtn.textContent = '링크드인 공유';
+    if (el.shareLinkBtn.parentNode) {
+      el.shareLinkBtn.parentNode.insertBefore(shareLiBtn, el.shareLinkBtn.nextSibling);
+    }
+    shareLiBtn.addEventListener('click', function () {
+      var url = window.location.href;
+      var liUrl = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(url);
+      window.open(liUrl, '_blank');
+      track('share_linkedin');
     });
   }
   if (el.shareKakaoLiveBtn) {
