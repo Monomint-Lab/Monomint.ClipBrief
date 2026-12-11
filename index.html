@@ -196,10 +196,13 @@ body{
     <div class="panel" id="result-panel">
       <div class="panel-head">
         <h2>결과 요약</h2>
-        <button class="copy-btn" id="copyResultBtn" aria-label="링크 복사">복사</button>
+        <button class="copy-btn" id="copyResultBtn" aria-label="링크 복사">링크 복사</button>
       </div>
       <div id="result-summary">
         <!-- 계산된 결과가 여기 삽입됩니다 -->
+      </div>
+      <div style="margin-top:12px; display:flex; gap:8px;">
+        <button class="copy-btn" id="copyMarkdownBtn" style="background:var(--mm-bg-2); color:var(--mm-mint); border:1px solid var(--mm-mint); flex:1;">요약문 마크다운 복사</button>
       </div>
     </div>
     <!-- 기타 섹션 ... -->
@@ -208,30 +211,54 @@ body{
 <script>
 (function(){
   const btn = document.getElementById('copyResultBtn');
-  if(!btn) return;
-  btn.addEventListener('click',function(){
-    const url = location.origin + location.pathname + location.hash;
-    navigator.clipboard.writeText(url).then(()=>{
-      const original = btn.textContent;
-      btn.textContent = '복사됨';
-      setTimeout(()=>{btn.textContent = original;},1500);
-    }).catch(()=>{
-      // fallback for older browsers
-      const textarea = document.createElement('textarea');
-      textarea.value = url;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      try{document.execCommand('copy');
+  if(btn){
+    btn.addEventListener('click',function(){
+      const url = location.origin + location.pathname + location.hash;
+      navigator.clipboard.writeText(url).then(()=>{
+        const original = btn.textContent;
         btn.textContent = '복사됨';
-        setTimeout(()=>{btn.textContent = '복사';},1500);
-      }catch(e){
-        console.error('복사 실패',e);
-      }
-      document.body.removeChild(textarea);
+        setTimeout(()=>{btn.textContent = original;},1500);
+      }).catch(()=>{
+        const textarea = document.createElement('textarea');
+        textarea.value = url;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try{document.execCommand('copy');
+          btn.textContent = '복사됨';
+          setTimeout(()=>{btn.textContent = '링크 복사';},1500);
+        }catch(e){}
+        document.body.removeChild(textarea);
+      });
     });
-  });
+  }
+
+  const mdBtn = document.getElementById('copyMarkdownBtn');
+  if(mdBtn){
+    mdBtn.addEventListener('click',function(){
+      const summaryEl = document.getElementById('result-summary');
+      const text = summaryEl ? summaryEl.innerText : document.title;
+      const markdown = '### MonoMint ClipBrief 요약\n\n' + text;
+      navigator.clipboard.writeText(markdown).then(()=>{
+        const original = mdBtn.textContent;
+        mdBtn.textContent = '마크다운 복사됨';
+        setTimeout(()=>{mdBtn.textContent = original;},1500);
+      }).catch(()=>{
+        const textarea = document.createElement('textarea');
+        textarea.value = markdown;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try{document.execCommand('copy');
+          mdBtn.textContent = '마크다운 복사됨';
+          setTimeout(()=>{mdBtn.textContent = '요약문 마크다운 복사';},1500);
+        }catch(e){}
+        document.body.removeChild(textarea);
+      });
+    });
+  }
 })();
 </script>
 </body>
