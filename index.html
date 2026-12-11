@@ -1312,8 +1312,9 @@ h1 em{font-style:normal;color:var(--mm-mint)}
     shareKakaoBtn.id = 'shareKakaoBtn';
     shareKakaoBtn.style.cssText = 'flex:1;min-width:140px;min-height:44px;background:rgba(255,255,255,0.06);color:#f4f6f8;border:1px solid rgba(255,255,255,0.12);border-radius:6px;font-weight:700;cursor:pointer;';
     shareKakaoBtn.textContent = '카카오톡 공유';
-    if (el.shareLinkBtn.parentNode) {
-      el.shareLinkBtn.parentNode.insertBefore(shareKakaoBtn, el.shareLinkBtn.nextSibling);
+    var shareContainer = document.querySelector('.share-box') || el.shareLinkBtn.parentNode;
+    if (shareContainer) {
+      shareContainer.insertBefore(shareKakaoBtn, shareContainer.firstChild);
     }
     shareKakaoBtn.addEventListener('click', function () {
       var costText = el.costValue ? el.costValue.textContent : '0원';
@@ -1328,8 +1329,9 @@ h1 em{font-style:normal;color:var(--mm-mint)}
     shareSmsBtn.id = 'shareSmsBtn';
     shareSmsBtn.style.cssText = 'flex:1;min-width:140px;min-height:44px;background:rgba(255,255,255,0.06);color:#f4f6f8;border:1px solid rgba(255,255,255,0.12);border-radius:6px;font-weight:700;cursor:pointer;';
     shareSmsBtn.textContent = '문자 메시지 공유';
-    if (el.shareLinkBtn.parentNode) {
-      el.shareLinkBtn.parentNode.insertBefore(shareSmsBtn, el.shareLinkBtn.nextSibling);
+    var shareContainer = document.querySelector('.share-box') || el.shareLinkBtn.parentNode;
+    if (shareContainer) {
+      shareContainer.insertBefore(shareSmsBtn, shareContainer.firstChild);
     }
     shareSmsBtn.addEventListener('click', function () {
       var costText = el.costValue ? el.costValue.textContent : '0원';
