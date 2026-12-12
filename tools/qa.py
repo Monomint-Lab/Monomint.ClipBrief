@@ -42,7 +42,25 @@ LIB_DIRS = (
 # bumps its own version and the QA line follows in the same commit.
 PAGES = (
     {"path": "", "label": "/", "pill": "v2.1.1"},
+    {"path": "privacy.html", "label": "/privacy.html", "pill": "v1.0"},
+    {"path": "terms.html", "label": "/terms.html", "pill": "v1.0"},
 )
+
+# The two legal documents. A policy page is still a page Google reads, so each
+# one has to keep the analytics/ad markers, the canonical URL and a link back
+# into the app and to its sibling.
+LEGAL_MARKERS = (
+    ("googletagmanager.com/gtag/js?id=G-SLP33NQ8TS", "GA4 tag"),
+    ('name="google-adsense-account" content="ca-pub-4329093663684341"', "AdSense meta"),
+    ("pagead2.googlesyndication.com/pagead/js/adsbygoogle.js", "AdSense script"),
+    ('rel="canonical" href="https://monomint-lab.github.io/Monomint.ClipBrief/', "canonical"),
+    ("monomint.lab@gmail.com", "contact email"),
+    ("by Carpe.diem", "by Carpe.diem credit"),
+    ('href="./"', "link back to the app"),
+)
+SITEMAP_PAGES = ("https://monomint-lab.github.io/Monomint.ClipBrief/",
+                 "https://monomint-lab.github.io/Monomint.ClipBrief/privacy.html",
+                 "https://monomint-lab.github.io/Monomint.ClipBrief/terms.html")
 VIEWPORTS = ((390, 844), (320, 640), (1280, 900))
 MOBILE = (390, 320)  # where tap targets are measured (1280 is layout + console only)
 
@@ -95,7 +113,7 @@ JS_TAPS = r"""
 """
 
 JS_PILL = r"""
-() => { const e = document.querySelector('.pill'); return e ? e.textContent.trim() : null; }
+() => { const e = document.querySelector('.pill, .mm-pill'); return e ? e.textContent.trim() : null; }
 """
 
 JS_SCROLL = r"""
@@ -292,6 +310,24 @@ def run(live=False):
         srv, base = start_local_server()
 
     try:
+        # 0. Legal documents + sitemap, read from disk: the markers and links
+        #    that must not disappear when the app page is edited around them.
+        index_html = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+        for path in ("privacy.html", "terms.html"):
+            doc = open(os.path.join(ROOT, path), encoding="utf-8").read()
+            for needle, label in LEGAL_MARKERS:
+                if needle not in doc:
+                    failures.append("%s: missing marker %s" % (path, label))
+            sibling = "terms.html" if path == "privacy.html" else "privacy.html"
+            if 'href="%s"' % sibling not in doc:
+                failures.append("%s does not link %s" % (path, sibling))
+            if path not in index_html:
+                failures.append("index.html footer does not link %s" % path)
+        sitemap = open(os.path.join(ROOT, "sitemap.xml"), encoding="utf-8").read()
+        for loc in SITEMAP_PAGES:
+            if "<loc>%s</loc>" % loc not in sitemap:
+                failures.append("sitemap.xml is missing %s" % loc)
+
         # 1. HTTP — the page everywhere, plus every sitemap URL in live mode.
         http = {"pages": [], "sitemap": [], "sitemap_ok": None}
         for p in PAGES:
