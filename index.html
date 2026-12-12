@@ -1470,8 +1470,9 @@ h1 em{font-style:normal;color:var(--mm-mint)}
     }
     costCopyBtn.addEventListener('click', function () {
       var costText = el.costValue ? el.costValue.textContent : '0원';
-      var text = '[MonoMint ClipBrief] 이번 회의 총 비용: ' + costText + ' (' + window.location.href + ')';
-      copyText(text, '이번 회의 총 비용을 SNS 공유용 텍스트로 복사했어요.');
+      var timeText = el.timeValue ? el.timeValue.textContent : '0분';
+      var text = '[MonoMint ClipBrief]\n총 비용: ' + costText + '\n소요 시간: ' + timeText + '\n' + window.location.href;
+      copyText(text, '총 비용과 소요 시간을 텍스트로 복사했어요.');
       var originalHTML = costCopyBtn.innerHTML;
       costCopyBtn.textContent = '복사됨!';
       setTimeout(function() {
