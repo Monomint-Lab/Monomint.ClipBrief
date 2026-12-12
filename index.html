@@ -1452,13 +1452,17 @@ h1 em{font-style:normal;color:var(--mm-mint)}
     shareCopyBtn.type = 'button';
     shareCopyBtn.id = 'shareCopyBtn';
     shareCopyBtn.style.cssText = 'flex:1;min-width:140px;min-height:44px;background:#38f2c7;color:#060809;border:1px solid #38f2c7;border-radius:6px;font-weight:700;cursor:pointer;';
-    shareCopyBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>결과 링크 복사';
+    shareCopyBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>회의록 복사';
     if (el.shareLinkBtn.parentNode) {
       el.shareLinkBtn.parentNode.insertBefore(shareCopyBtn, el.shareLinkBtn);
     }
     shareCopyBtn.addEventListener('click', function () {
-      copyText(window.location.href, '결과 링크를 클립보드에 복사했어요.');
-      track('share_link_copy');
+      var costText = el.costValue ? el.costValue.textContent : '0원';
+      var timeText = el.timeValue ? el.timeValue.textContent : '0분';
+      var wageText = el.realHourly ? el.realHourly.textContent : '0원';
+      var text = '[MonoMint ClipBrief 회의록]\n소요 시간: ' + timeText + '\n누적 비용: ' + costText + '\n실제 시급: ' + wageText + '\n' + window.location.href;
+      copyText(text, '회의록 내용을 클립보드에 복사했어요.');
+      track('share_brief_copy');
     });
   }
   if (el.shareLinkBtn) {
