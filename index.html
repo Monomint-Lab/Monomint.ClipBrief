@@ -1515,6 +1515,16 @@ h1 em{font-style:normal;color:var(--mm-mint)}
       track('share_sms');
     });
   }
+  var bannerCostBtn = document.querySelector('#bannerCostBtn');
+  if (bannerCostBtn) {
+    bannerCostBtn.addEventListener('click', function () {
+      var costText = el.costValue ? el.costValue.textContent : '30,000';
+      var text = '[MonoMint ClipBrief] 회의 비용: ' + costText + '원';
+      var url = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(window.location.href);
+      window.open(url, '_blank');
+      track('share_twitter_banner');
+    });
+  }
   if (el.shareLinkBtn) {
     var shareTwitterBtn = document.createElement('button');
     shareTwitterBtn.type = 'button';
