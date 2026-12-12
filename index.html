@@ -1273,6 +1273,15 @@ h1 em{font-style:normal;color:var(--mm-mint)}
         <p style="font-size:14px;color:#9ba3af;margin:0 0 8px;">총 회의 시간: <span id="totalMeetingTimeDisplay" style="color:#38f2c7;font-weight:700;">0초</span></p>
         <p style="font-size:14px;color:#9ba3af;margin:0 0 8px;">타이머 종료 시 총 소요된 회의 비용</p>
         <p style="font-size:36px;font-weight:700;color:#38f2c7;margin:0;" id="totalCostSummaryNum">0원</p>
+        <div class="time-accum-bar" style="margin-top:16px;">
+          <div class="accum-title">
+            <span>비용 체감 바 (10만원 기준)</span>
+            <span id="costIconBarText">0%</span>
+          </div>
+          <div class="accum-track">
+            <div class="accum-fill" id="costIconBarFill" style="width:0%;"></div>
+          </div>
+        </div>
         <p style="font-size:14px;color:#38f2c7;margin:12px 0 0;" id="perMinuteCoffeeText">1분당 증가하는 커피값 환산: 아메리카노 0잔 (0원)</p>
         <p style="font-size:14px;color:#f4f6f8;margin:12px 0 0;" id="coffeeEquivalentText">아메리카노 환산 0잔</p>
         <p style="font-size:14px;color:#f4f6f8;margin:8px 0 0;" id="kimbapEquivalentText">편의점 삼각김밥 환산: 0개 (1개 1,200원 기준)</p>
