@@ -37,7 +37,26 @@ document.addEventListener('DOMContentLoaded', () => {
   if (hourlyInput) hourlyInput.value = '30000';
   if (costDisplay) costDisplay.textContent = '30,000';
   
+  let isTimerRunning = false;
+  const timerToggleBtn = document.querySelector('#timerToggleBtn');
+  const timerToggleText = document.querySelector('#timerToggleText');
+  const timerToggleIcon = document.querySelector('#timerToggleIcon');
+
+  if (timerToggleBtn) {
+    timerToggleBtn.addEventListener('click', () => {
+      isTimerRunning = !isTimerRunning;
+      if (isTimerRunning) {
+        if (timerToggleText) timerToggleText.textContent = '일시정지';
+        if (timerToggleIcon) timerToggleIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>';
+      } else {
+        if (timerToggleText) timerToggleText.textContent = '재개';
+        if (timerToggleIcon) timerToggleIcon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"></polygon>';
+      }
+    });
+  }
+
   setInterval(() => {
+    if (!isTimerRunning) return;
     seconds++;
     if (timeDisplay) {
       const m = Math.floor(seconds / 60);
