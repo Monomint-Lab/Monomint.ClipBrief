@@ -1542,16 +1542,17 @@ h1 em{font-style:normal;color:var(--mm-mint)}
     var shareKakaoBtn = document.createElement('button');
     shareKakaoBtn.type = 'button';
     shareKakaoBtn.id = 'shareKakaoBtn';
-    shareKakaoBtn.style.cssText = 'flex:1;min-width:140px;min-height:44px;background:rgba(255,255,255,0.06);color:#f4f6f8;border:1px solid rgba(255,255,255,0.12);border-radius:6px;font-weight:700;cursor:pointer;';
-    shareKakaoBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg>카카오톡 공유';
+    shareKakaoBtn.style.cssText = 'flex:1;min-width:140px;min-height:44px;background:#38f2c7;color:#060809;border:1px solid #38f2c7;border-radius:6px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;';
+    shareKakaoBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>카카오톡 공유 링크';
     var shareContainer = document.querySelector('.share-box') || el.shareLinkBtn.parentNode;
     if (shareContainer) {
       shareContainer.insertBefore(shareKakaoBtn, shareContainer.firstChild);
     }
     shareKakaoBtn.addEventListener('click', function () {
       var costText = el.costValue ? el.costValue.textContent : '0원';
-      var text = '[MonoMint ClipBrief] 회의 비용: ' + costText + ' (' + window.location.href + ')';
-      copyText(text, '회의 비용 계산 결과를 복사했어요. 카카오톡에 붙여넣어 주세요.');
+      var timeText = el.timeValue ? el.timeValue.textContent : '0분';
+      var text = '[MonoMint ClipBrief]\n회의 비용: ' + costText + '\n소요 시간: ' + timeText + '\n' + window.location.href;
+      copyText(text, '카카오톡 공유 링크용 텍스트를 복사했어요. 채팅창에 붙여넣어 주세요.');
       track('share_kakao');
     });
   }
