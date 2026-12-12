@@ -1260,6 +1260,13 @@ h1 em{font-style:normal;color:var(--mm-mint)}
         <h2 id="totalCostSummaryTitle">회의 총 소요 비용 요약</h2>
         <span class="card-note">최종 정산</span>
       </div>
+      <div style="margin-bottom:16px;">
+        <label for="attendeeCountInput" style="display:block;font-size:13px;color:#9ba3af;margin-bottom:6px;">회의 참석 인원수</label>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <input type="number" id="attendeeCountInput" min="1" max="100" value="5" style="width:100%;min-height:44px;background:#060809;border:1px solid rgba(56,242,199,0.3);border-radius:6px;color:#f4f6f8;padding:0 12px;font-size:15px;outline:none;">
+          <span style="font-size:14px;color:#f4f6f8;white-space:nowrap;">명</span>
+        </div>
+      </div>
       <div style="padding:16px 0;text-align:center;">
         <p style="font-size:14px;color:#9ba3af;margin:0 0 8px;">총 회의 시간: <span id="totalMeetingTimeDisplay" style="color:#38f2c7;font-weight:700;">0초</span></p>
         <p style="font-size:14px;color:#9ba3af;margin:0 0 8px;">타이머 종료 시 총 소요된 회의 비용</p>
