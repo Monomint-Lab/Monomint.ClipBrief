@@ -1463,6 +1463,23 @@ h1 em{font-style:normal;color:var(--mm-mint)}
       track('share_twitter');
     });
   }
+  if (el.shareLinkBtn) {
+    var shareTimerBtn = document.createElement('button');
+    shareTimerBtn.type = 'button';
+    shareTimerBtn.id = 'shareTimerBtn';
+    shareTimerBtn.style.cssText = 'flex:1;min-width:140px;min-height:44px;background:#38f2c7;color:#060809;border:none;border-radius:6px;font-weight:700;cursor:pointer;';
+    shareTimerBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>타이머 공유';
+    if (el.shareLinkBtn.parentNode) {
+      el.shareLinkBtn.parentNode.insertBefore(shareTimerBtn, el.shareLinkBtn.nextSibling);
+    }
+    shareTimerBtn.addEventListener('click', function () {
+      var costText = el.costValue ? el.costValue.textContent : '0원';
+      var timeText = el.elapsed ? el.elapsed.textContent : '00:00';
+      var text = '[MonoMint ClipBrief] 실시간 회의 타이머 공유\n경과 시간: ' + timeText + '\n누적 비용: ' + costText + '\n' + window.location.href;
+      copyText(text, '타이머 상태와 링크를 복사했어요!');
+      track('share_timer');
+    });
+  }
 
   /* ---------------- salary estimate (2026 rates) ---------------- */
   function trunc10(v) { return Math.floor((v + 1e-7) / 10) * 10; }
