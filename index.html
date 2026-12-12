@@ -1405,8 +1405,8 @@ h1 em{font-style:normal;color:var(--mm-mint)}
     costCopyBtn.type = 'button';
     costCopyBtn.id = 'costCopyBtn';
     costCopyBtn.style.cssText = 'width:100%;min-height:44px;margin-top:12px;background:rgba(56,242,199,0.15);color:#38f2c7;border:1px solid rgba(56,242,199,0.3);border-radius:6px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;';
-    costCopyBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px"><polyline points="20 6 9 17 4 12"></polyline></svg>회의 비용 원클릭 텍스트 복사';
-    var sliderContainer = document.querySelector('.slider-section') || el.costValue ? el.costValue.closest('section') : null;
+    costCopyBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px"><polyline points="20 6 9 17 4 12"></polyline></svg>회의비용 계산기 공유용 텍스트 복사';
+    var sliderContainer = document.querySelector('.slider-section') || (el.costValue ? el.costValue.closest('section') : null);
     if (sliderContainer) {
       sliderContainer.appendChild(costCopyBtn);
     } else if (el.shareLinkBtn.parentNode) {
@@ -1414,8 +1414,8 @@ h1 em{font-style:normal;color:var(--mm-mint)}
     }
     costCopyBtn.addEventListener('click', function () {
       var costText = el.costValue ? el.costValue.textContent : '0원';
-      var text = '[MonoMint ClipBrief] 회의 비용 결과: ' + costText + ' (' + window.location.href + ')';
-      copyText(text, '회의 비용 결과를 복사했어요.');
+      var text = '[MonoMint ClipBrief] 회의비용 계산기 결과: ' + costText + ' (' + window.location.href + ')';
+      copyText(text, '회의비용 계산기 공유용 텍스트를 복사했어요.');
       var originalHTML = costCopyBtn.innerHTML;
       costCopyBtn.textContent = '복사됨!';
       setTimeout(function() {
