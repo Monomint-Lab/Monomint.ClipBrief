@@ -1234,13 +1234,18 @@ h1 em{font-style:normal;color:var(--mm-mint)}
       </p>
     </section>
 
-    <!-- ================= 팁 ================= -->
-    <section class="card" aria-labelledby="tipTitle">
+    <!-- ================= 실시간 절감 금액 ================= -->
+    <section class="card" aria-labelledby="savingTitle">
       <div class="card-head">
-        <h2 id="tipTitle">회의 비용 절약 팁</h2>
+        <h2 id="savingTitle">실시간 절감 금액</h2>
+        <span class="card-note" id="savingTimer">0초째 유지 중</span>
       </div>
-      <p style="margin:0;color:#f4f6f8;font-size:14px;line-height:1.6;">
-        안건이 없는 회의는 30분만 잡고 시작하세요. 참석자가 많을수록 비용은 정비례로 늘어납니다.
+      <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px;">
+        <span style="font-size:14px;color:#9ba3af;">회의 중단 시 예상 누적 절감액</span>
+        <span style="font-size:24px;font-weight:700;color:#38f2c7;" id="savingAmount">0원</span>
+      </div>
+      <p style="margin:0;color:#9ba3af;font-size:13px;line-height:1.5;">
+        회의를 1분 일찍 끝내거나 참석자를 줄이면 이 금액만큼 회기 비용이 즉시 절감됩니다. 체류 시간을 줄이고 효율을 높여보세요.
       </p>
     </section>
 
