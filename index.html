@@ -52,6 +52,29 @@ document.addEventListener('DOMContentLoaded', () => {
       costDisplay.textContent = val.toLocaleString();
     });
   }
+
+  // 비교표 행 클릭 시 해당 1분당 비용을 타이머(연봉/시급)에 즉시 적용
+  const comparisonRows = document.querySelectorAll('table tbody tr');
+  comparisonRows.forEach(row => {
+    const cells = row.querySelectorAll('td');
+    if (cells.length >= 3) {
+      row.style.cursor = 'pointer';
+      row.addEventListener('click', () => {
+        const salaryText = cells[0].textContent.trim();
+        let annual = 30000000;
+        if (salaryText.includes('4,000')) annual = 40000000;
+        else if (salaryText.includes('5,000')) annual = 50000000;
+        else if (salaryText.includes('6,000')) annual = 60000000;
+        else if (salaryText.includes('8,000')) annual = 80000000;
+        
+        const hourly = Math.round(annual / 12 / 209);
+        if (hourlyInput) {
+          hourlyInput.value = hourly;
+          hourlyInput.dispatchEvent(new Event('input'));
+        }
+      });
+    }
+  });
 });
 </script>
 <div style="padding:8px 16px;background:rgba(255,255,255,0.03);border-bottom:1px solid rgba(255,255,255,0.06);font-size:13px;display:flex;justify-content:space-between;color:#f4f6f8;">
