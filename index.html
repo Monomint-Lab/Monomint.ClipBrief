@@ -113,7 +113,16 @@ document.addEventListener('DOMContentLoaded', () => {
 <div style="padding:10px 16px;background:rgba(255,255,255,0.015);border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;gap:12px;font-size:12px;color:#b6c1be;">
   <label for="hourlySlider" style="white-space:nowrap;">시급 조절</label>
   <input id="hourlySlider" type="range" min="10000" max="150000" step="5000" value="30000" style="flex:1;accent-color:#38f2c7;cursor:pointer;height:24px;">
+  <span id="costIncrementAnim" class="num" style="font-size:11px;color:#38f2c7;min-width:56px;text-align:right;transition:opacity 0.2s;">+0원/초</span>
 </div>
+<style>
+@keyframes costPulse {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.08); opacity: 0.85; color: #ffffff; }
+  100% { transform: scale(1U); opacity: 1; }
+}
+.cost-bump { animation: costPulse 0.3s ease-out; }
+</style>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
