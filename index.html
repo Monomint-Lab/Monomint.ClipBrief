@@ -1263,7 +1263,10 @@ h1 em{font-style:normal;color:var(--mm-mint)}
       <p style="font-size:13px;color:#38f2c7;margin:0 0 12px;font-weight:700;animation:costPulse 1.5s infinite;">💡 1분당 증가하는 비용 실시간 애니메이션: 참석 인원 및 시급 기준 초·분 단위 급증</p><style>@keyframes costPulse { 0% { opacity: 0.7; transform: scale(1); } 50% { opacity: 1; transform: scale(1.02); } 100% { opacity: 0.7; transform: scale(1); } }</style>
       <div style="margin-bottom:16px;">
         <p style="font-size:13px;color:#38f2c7;margin:0 0 10px;font-weight:700;">현재 회의 참석 인원: <span id="highlightAttendeeDisplay">5명</span></p>
-        <label for="attendeeCountInput" style="display:block;font-size:13px;color:#9ba3af;margin-bottom:6px;">회의 참석 인원수</label>
+        <label for="attendeeCountInput" style="display:block;font-size:13px;color:#9ba3af;margin-bottom:6px;">회의 참석 인원수 조절 슬라이더</label>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+          <input type="range" id="attendeeSlider" min="1" max="50" value="5" style="width:100%;min-height:44px;accent-color:#38f2c7;cursor:pointer;">
+        </div>
         <div style="display:flex;align-items:center;gap:8px;">
           <input type="number" id="attendeeCountInput" min="1" max="100" value="5" style="width:100%;min-height:44px;background:#060809;border:1px solid rgba(56,242,199,0.3);border-radius:6px;color:#f4f6f8;padding:0 12px;font-size:15px;outline:none;">
           <span style="font-size:14px;color:#f4f6f8;white-space:nowrap;">명</span>
