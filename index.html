@@ -1414,8 +1414,8 @@ h1 em{font-style:normal;color:var(--mm-mint)}
     }
     costCopyBtn.addEventListener('click', function () {
       var costText = el.costValue ? el.costValue.textContent : '0원';
-      var text = '[MonoMint ClipBrief] 회의비용 계산기 결과: ' + costText + ' (' + window.location.href + ')';
-      copyText(text, '회의비용 계산기 공유용 텍스트를 복사했어요.');
+      var text = '[MonoMint ClipBrief] 이번 회의 총 비용: ' + costText + ' (' + window.location.href + ')';
+      copyText(text, '이번 회의 총 비용을 SNS 공유용 텍스트로 복사했어요.');
       var originalHTML = costCopyBtn.innerHTML;
       costCopyBtn.textContent = '복사됨!';
       setTimeout(function() {
