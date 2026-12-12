@@ -1438,9 +1438,9 @@ h1 em{font-style:normal;color:var(--mm-mint)}
     costCopyBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px"><polyline points="20 6 9 17 4 12"></polyline></svg>공유용 텍스트 복사';
     costCopyBtn.onclick = function() {
       var costText = el.costValue ? el.costValue.textContent : '0원';
-      var text = '[MonoMint ClipBrief] 회의 비용: ' + costText + ' (' + window.location.href + ')';
-      copyText(text, '공유용 텍스트를 클립보드에 복사했어요.');
-      track('share_text_copy');
+      var text = '[MonoMint ClipBrief] 회의실 대여료 환산: ' + costText + ' (' + window.location.href + ')';
+      copyText(text, '회의실 대여료 환산 문구를 SNS에 복사했어요.');
+      track('share_cost_text_copy');
     };
     var sliderContainer = document.querySelector('.slider-section') || (el.costValue ? el.costValue.closest('section') : null);
     if (sliderContainer) {
