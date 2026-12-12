@@ -110,6 +110,17 @@ document.addEventListener('DOMContentLoaded', () => {
   <span>회의 체류 시간</span>
   <span id="meetingTime" style="color:#38f2c7;font-weight:700;">0분 00초</span>
 </div>
+<div class="card" style="padding:16px;margin:16px 0;background:var(--mm-surface);border:1px solid var(--mm-line);border-radius:var(--radius-sm);">
+  <div style="font-size:14px;font-weight:700;margin-bottom:10px;color:var(--mm-ink);">인원별 비중 막대그래프</div>
+  <div style="display:flex;height:24px;border-radius:6px;overflow:hidden;background:rgba(255,255,255,0.05);gap:1px;margin-bottom:8px;">
+    <div id="barJunior" style="width:50%;background:#38f2c7;transition:width 0.3s;"></div>
+    <div id="barSenior" style="width:50%;background:#2ee6b8;opacity:0.6;transition:width 0.3s;"></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mm-soft);">
+    <span id="labelJunior">참석자 A (50%)</span>
+    <span id="labelSenior">참석자 B (50%)</span>
+  </div>
+</div>
 <div style="padding:10px 16px;background:rgba(255,255,255,0.015);border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;gap:12px;font-size:12px;color:#b6c1be;">
   <label for="hourlySlider" style="white-space:nowrap;">시급 조절</label>
   <input id="hourlySlider" type="range" min="10000" max="150000" step="5000" value="30000" style="flex:1;accent-color:#38f2c7;cursor:pointer;height:24px;">
