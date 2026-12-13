@@ -1383,6 +1383,20 @@ function updateTabCostTitle(costStr, isPaused) {
     document.title = `[${costStr}] ${originalDocTitle}`;
   }
 }
+// 회의 비용 타이머 1초 단위 실시간 변화를 브라우저 탭 제목에 연동
+if (typeof updateTimerDisplay === 'function') {
+  const _origUpdateTimerDisplay = updateTimerDisplay;
+  updateTimerDisplay = function() {
+    _origUpdateTimerDisplay();
+    const costEl = document.getElementById('totalCost');
+    if (costEl) {
+      const costVal = costEl.textContent;
+      const pauseBtn = document.getElementById('pauseTimerBtn') || document.getElementById('toggleTimerBtn');
+      const isPaused = pauseBtn && pauseBtn.textContent.includes('재개');
+      updateTabCostTitle(costVal, isPaused);
+    }
+  };
+}
 document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowDown') {
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable)) {
