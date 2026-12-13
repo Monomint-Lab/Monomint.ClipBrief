@@ -1349,6 +1349,16 @@ h1 em{font-style:normal;color:var(--mm-mint)}
       <p style="font-size:14px;color:#38f2c7;margin:12px 0 0;text-align:center;font-weight:700;" id="annualMeetingCostBySalaryPhrase">예상 연봉 입력에 따른 연간 총회의비용 환산: 0원</p>
       <p style="font-size:14px;color:#38f2c7;margin:12px 0 0;text-align:center;font-weight:700;" id="meetingPowerCostPhrase">이번 회의 시간 동안 발생한 전력 소비 예상 비용: 0원</p>
     </section>
+<script>
+const originalDocTitle = document.title;
+function updateTabCostTitle(costStr) {
+  if (!costStr || costStr === '0원') {
+    document.title = originalDocTitle;
+  } else {
+    document.title = `[${costStr}] ${originalDocTitle}`;
+  }
+}
+</script>
 
     <!-- ================= 실시간 절감 금액 ================= -->
     <section class="card" aria-labelledby="savingTitle">
