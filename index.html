@@ -1789,8 +1789,15 @@ document.addEventListener('keydown', (e) => {
     receiptCopyBtn.addEventListener('click', function () {
       var costText = el.costValue ? el.costValue.textContent : '0원';
       var timeText = el.timeValue ? el.timeValue.textContent : '0분';
-      var text = '[회의 비용 영수증]\n- 소요 시간: ' + timeText + '\n- 누적 비용: ' + costText + '\n- 일시: ' + new Date().toLocaleString() + '\n------------------\n합계: ' + costText;
-      copyText(text, '회의 비용 영수증 텍스트를 복사했어요.');
+      var partDetail = '';
+      if (typeof participants !== 'undefined' && Array.isArray(participants) && participants.length > 0) {
+        partDetail = '\n[참가자별 비용]\n';
+        for (var pi = 0; pi < participants.length; pi++) {
+          partDetail += '- ' + (participants[pi].name || ('참가자 ' + (pi + 1))) + ': ' + (participants[pi].cost || '0원') + '\n';
+        }
+      }
+      var text = '[회의 비용 영수증]\n- 소요 시간: ' + timeText + '\n- 누적 비용: ' + costText + '\n- 일시: ' + new Date().toLocaleString() + partDetail + '------------------\n합계: ' + costText;
+      copyText(text, '회의 총비용과 참가자별 비용을 복사했어요.');
       track('receipt_copy');
     });
     var cardEl = document.querySelector('.card') || el.costValue.closest('.card');
