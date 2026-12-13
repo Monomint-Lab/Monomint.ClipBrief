@@ -1666,6 +1666,13 @@ document.addEventListener('keydown', (e) => {
     if (el.shareLinkBtn.parentNode) {
       el.shareLinkBtn.parentNode.insertBefore(shareCopyBtn, el.shareLinkBtn);
     }
+    var totalWonText = document.createElement('div');
+    totalWonText.id = 'totalWonText';
+    totalWonText.style.cssText = 'margin-top:8px;font-size:13px;color:#94a3b8;text-align:center;';
+    totalWonText.textContent = '총 비용 원화 환산: 0원';
+    if (shareCopyBtn.parentNode) {
+      shareCopyBtn.parentNode.insertBefore(totalWonText, shareCopyBtn.nextSibling);
+    }
     shareCopyBtn.addEventListener('click', function () {
       var costText = el.costValue ? el.costValue.textContent : '0원';
       var timeText = el.timeValue ? el.timeValue.textContent : '0분';
