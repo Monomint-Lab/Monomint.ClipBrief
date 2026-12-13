@@ -1351,9 +1351,11 @@ h1 em{font-style:normal;color:var(--mm-mint)}
     </section>
 <script>
 const originalDocTitle = document.title;
-function updateTabCostTitle(costStr) {
+function updateTabCostTitle(costStr, isPaused) {
   if (!costStr || costStr === '0원') {
     document.title = originalDocTitle;
+  } else if (isPaused) {
+    document.title = `[정지] [${costStr}] ${originalDocTitle}`;
   } else {
     document.title = `[${costStr}] ${originalDocTitle}`;
   }
