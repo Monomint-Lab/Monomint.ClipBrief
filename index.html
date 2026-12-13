@@ -1522,6 +1522,16 @@ document.addEventListener('keydown', (e) => {
       </div>
     </section>
 
+    <section class="card" aria-labelledby="socialShareTitle">
+      <div class="card-head">
+        <h2 id="socialShareTitle">결과 원클릭 공유</h2>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a id="shareTwitterBtn" href="#" target="_blank" rel="noopener" style="flex:1;min-width:140px;min-height:44px;display:flex;align-items:center;justify-content:center;background:#1da1f2;color:#ffffff;border-radius:6px;font-weight:700;text-decoration:none;padding:0 12px;">트위터 공유</a>
+        <a id="shareLinkedinBtn" href="#" target="_blank" rel="noopener" style="flex:1;min-width:140px;min-height:44px;display:flex;align-items:center;justify-content:center;background:#0a66c2;color:#ffffff;border-radius:6px;font-weight:700;text-decoration:none;padding:0 12px;">링크드인 공유</a>
+      </div>
+    </section>
+
     <section class="card" aria-labelledby="hubTitle">
       <div class="card-head">
         <h2 id="hubTitle">MonoMint의 다른 계산기</h2>
@@ -1585,7 +1595,8 @@ document.addEventListener('keydown', (e) => {
    'resetCostBtn','copyCostBtn','sal','net','netAuto','netManual','netModeNote','netHint','hw','ot','cm','pr','lunch',
    'realHourly','contractGross','diffPct','contractNet','weeklyHours','extraHours','splitNote',
    'item','itemChips','itemTime','itemCompare','copyWageBtn','resetWageBtn','toast','srStatus',
-   'miniBar','miniCost','miniClock','miniJump','shareKakaoBtn','shareLinkBtn','shareKakaoLiveBtn'
+   'miniBar','miniCost','miniClock','miniJump','shareKakaoBtn','shareLinkBtn','shareKakaoLiveBtn',
+   'shareTwitterBtn','shareLinkedinBtn'
   ].forEach(function (id) { el[id] = document.getElementById(id); });
 
   var nf = new Intl.NumberFormat('ko-KR');
@@ -1633,6 +1644,31 @@ document.addEventListener('keydown', (e) => {
       track('share_link');
     });
   }
+  
+  function updateSocialShareLinks() {
+    var costText = el.costValue ? el.costValue.textContent : '0원';
+    var peopleText = el.people ? el.people.value : '5';
+    var shareMsg = '회의 총비용: ' + costText + ' (참석자 ' + peopleText + '명) - MonoMint ClipBrief 회의 비용 계산기';
+    var currentUrl = window.location.href;
+    
+    if (el.shareTwitterBtn) {
+      el.shareTwitterBtn.href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareMsg) + '&url=' + encodeURIComponent(currentUrl);
+    }
+    if (el.shareLinkedinBtn) {
+      el.shareLinkedinBtn.href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(currentUrl);
+    }
+  }
+  
+  if (el.timerBtn) {
+    var origTimerClick = el.timerBtn.onclick;
+    el.timerBtn.addEventListener('click', function() {
+      setTimeout(updateSocialShareLinks, 100);
+    });
+  }
+  if (el.people) {
+    el.people.addEventListener('input', updateSocialShareLinks);
+  }
+  updateSocialShareLinks();
   if (el.shareKakaoBtn) {
     el.shareKakaoBtn.addEventListener('click', function () {
       var costText = el.costValue ? el.costValue.textContent : '0원';
