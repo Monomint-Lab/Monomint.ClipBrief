@@ -1361,7 +1361,13 @@ function updateTabCostTitle(costStr, isPaused) {
   }
 }
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
+  if (e.key === 'Escape' || e.code === 'Space' || e.key === ' ') {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable)) {
+      return;
+    }
+    if (e.code === 'Space' || e.key === ' ') {
+      e.preventDefault();
+    }
     const pauseBtn = document.getElementById('pauseTimerBtn') || document.getElementById('toggleTimerBtn');
     if (pauseBtn && typeof pauseBtn.click === 'function') {
       pauseBtn.click();
