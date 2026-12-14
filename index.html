@@ -1296,9 +1296,27 @@ h1 em{font-style:normal;color:var(--mm-mint)}
         <button type="button" id="shareLinkBtn" style="flex:1;min-width:140px;min-height:44px;background:rgba(255,255,255,0.06);color:#f4f6f8;border:1px solid rgba(255,255,255,0.12);border-radius:6px;font-weight:700;cursor:pointer;">링크 복사</button>
       </div>
       <div class="room-rental-notice" style="margin-top:0;">
-        참여자별 커피 환산: <span id="perPersonCoffeeText">0</span>잔 가격에 해당합니다.
+        참여자별 커피 환산: <span id="perPersonCoffeeText">0</span>잔 가격에 해당합니다.<br>
+        회의 비용만큼 절약된 시간: <span id="savedTimeText">0</span>시간 (<span id="savedTimeWorkText">0</span>일치 업무 시간)
       </div>
     </section>
+    <script>
+      (function() {
+        function updateSavedTime() {
+          var costEl = document.getElementById('totalCost');
+          var timeTextEl = document.getElementById('savedTimeText');
+          var workTextEl = document.getElementById('savedTimeWorkText');
+          if (!costEl || !timeTextEl || !workTextEl) return;
+          var rawCost = parseFloat(costEl.textContent.replace(/[^0-9.]/g, '')) || 0;
+          var hourlyRate = 20000; 
+          var hours = rawCost / hourlyRate;
+          var days = hours / 8;
+          timeTextEl.textContent = hours.toFixed(1);
+          workTextEl.textContent = days.toFixed(1);
+        }
+        setInterval(updateSavedTime, 500);
+      })();
+    </script>
     <script>
       (function() {
         function updateCoffeeConv() {
