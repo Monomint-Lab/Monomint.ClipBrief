@@ -1657,6 +1657,47 @@ h1 em{font-style:normal;color:var(--mm-mint)}
         track('bottom_direct_copy');
       });
       cardEl.appendChild(bottomDirectCopyBtn);
+      var downloadSummaryImgBtn = document.createElement('button');
+      downloadSummaryImgBtn.type = 'button';
+      downloadSummaryImgBtn.id = 'downloadSummaryImgBtn';
+      downloadSummaryImgBtn.style.cssText = 'width:100%;min-height:44px;margin-top:12px;background:rgba(56,242,199,0.12);color:#38f2c7;border:1px solid rgba(56,242,199,0.3);border-radius:6px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;';
+      downloadSummaryImgBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>회의 비용 요약 이미지 다운로드';
+      downloadSummaryImgBtn.addEventListener('click', function () {
+        var costText = el.costValue ? el.costValue.textContent : '0원';
+        var timeText = el.timeValue ? el.timeValue.textContent : '0분';
+        var canvas = document.createElement('canvas');
+        canvas.width = 600;
+        canvas.height = 315;
+        var ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.fillStyle = '#060809';
+          ctx.fillRect(0, 0, 600, 315);
+          ctx.strokeStyle = 'rgba(56,242,199,0.3)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(16, 16, 568, 283);
+          ctx.fillStyle = '#38f2c7';
+          ctx.font = 'bold 20px sans-serif';
+          ctx.fillText('MonoMint ClipBrief 회의 비용 요약', 40, 64);
+          ctx.fillStyle = '#f4f6f8';
+          ctx.font = '14px sans-serif';
+          ctx.fillText('소요 시간: ' + timeText, 40, 110);
+          ctx.fillText('누적 비용: ' + costText, 40, 145);
+          ctx.fillText('일시: ' + new Date().toLocaleString(), 40, 180);
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '12px sans-serif';
+          ctx.fillText('https://monomint-lab.github.io/Monomint.ClipBrief/', 40, 240);
+          var dataUrl = canvas.toDataURL('image/png');
+          var link = document.createElement('a');
+          link.download = 'meeting-cost-summary.png';
+          link.href = dataUrl;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          copyText('회의 비용 요약 이미지 다운로드를 시작했어요!', '회의 비용 요약 이미지 다운로드를 시작했어요!');
+        }
+        track('download_summary_img');
+      });
+      cardEl.appendChild(downloadSummaryImgBtn);
       var meetingSummaryCopyBtn = document.createElement('button');
       meetingSummaryCopyBtn.type = 'button';
       meetingSummaryCopyBtn.id = 'meetingSummaryCopyBtn';
