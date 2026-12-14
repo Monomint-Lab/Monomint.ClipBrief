@@ -1204,7 +1204,7 @@ h1 em{font-style:normal;color:var(--mm-mint)}
       <h2>회의 비용을 팀에 보여주는 방법</h2>
       <p>
         회의를 줄이자는 말은 대개 반감을 산다. 대신 숫자를 보여주는 편이 낫다. 회의가 끝난 뒤 타이머 화면을 캡처해
-        "오늘 이 회의에 38,000원이 들었고, 예상 절감액은 12,500원(약 $9 USD)입니다"처럼 결과와 함께 남기면 다음 회의의 안건이 달라진다.
+        "오늘 이 회의에 38,000원이 들었습니다"처럼 결과와 함께 남기면 다음 회의의 안건이 달라진다.
         비용을 지적하는 것이 아니라, 남은 시간을 어디에 쓸지 정하는 자료가 된다.
       </p>
       <p>
@@ -1350,7 +1350,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 </script>
-        <p style="font-size:14px;color:#38f2c7;margin:8px 0 0;font-weight:700;" id="savedTimeRatioDisplay">이번 회의로 절약한 시간 비율: 0%</p>
         <div class="time-accum-bar" style="margin-top:16px;">
           <div class="accum-title">
             <span>비용 체감 바 (10만원 기준)</span>
@@ -1363,7 +1362,6 @@ document.addEventListener('DOMContentLoaded', () => {
         <p style="font-size:14px;color:#38f2c7;margin:12px 0 0;" id="perMinuteCoffeeText">1분당 증가하는 커피값 환산: 아메리카노 0잔 (0원)</p>
         <p style="font-size:14px;color:#f4f6f8;margin:12px 0 0;" id="coffeeEquivalentText">이번 회의 비용과 동등한 커피/피자 환산: 아메리카노 0잔 / 피자 0판</p>
         <p style="font-size:14px;color:#38f2c7;margin:8px 0 0;" id="meetingMixCoffeeText">회의 시간 동안 마실 수 있는 믹스커피 잔수: 0잔 (1봉 100원 기준)</p>
-        <p style="font-size:14px;color:#38f2c7;margin:8px 0 0;" id="costCoffeeCupsPhrase">이번 회의로 절약된 커피 잔 수 환산: 0잔 (1잔 4,500원 기준)</p>
         <p style="font-size:14px;color:#38f2c7;margin:8px 0 0;" id="evChargeTimePhrase">회의 비용만큼 충전할 수 있는 전기차 충전 시간: 0시간 (1kWh 300원 기준)</p>
         <div id="coffeeCupsDisplay" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px;" aria-label="이번 회의 비용과 동일한 금액의 커피 컵 아이콘 표시"></div>
         <p style="font-size:14px;color:#f4f6f8;margin:8px 0 0;" id="kimbapEquivalentText">편의점 삼각김밥 환산: 0개 (1개 1,200원 기준)</p>
@@ -1471,47 +1469,6 @@ document.addEventListener('keydown', (e) => {
       <input type="range" id="quickParticipantSlider" min="1" max="30" value="5" style="width:100%;min-height:44px;accent-color:#38f2c7;cursor:pointer;">
     </section>
 
-    <!-- ================= 실시간 절감 금액 ================= -->
-    <section class="card" aria-labelledby="savingTitle">
-      <div class="card-head">
-        <h2 id="savingTitle">실시간 절감 금액</h2>
-        <span class="card-note" id="savingTimer">0초째 유지 중 (누적 소요 시간: <span id="elapsedTimeCard">0시간 0분 0초</span>)</span>
-      </div>
-      <div style="margin-bottom:12px;padding:10px 12px;background:rgba(56,242,199,0.06);border:1px solid rgba(56,242,199,0.2);border-radius:6px;">
-        <p style="margin:0;font-size:13px;color:#38f2c7;font-weight:700;">💡 회의 비용 절감을 위한 1분 요약</p>
-        <p style="margin:4px 0 0;font-size:13px;color:#f4f6f8;line-height:1.4;">안건과 목표를 미리 공유하고, 15분 단위로 짧게 진행하여 불필요한 인건비 낭비를 막으세요.</p>
-      </div>
-      <p style="margin:0 0 12px 0;color:#38f2c7;font-size:13px;line-height:1.5;" id="paperCupEquivalentText">회의 중 사용된 종이컵 환산: 0개 (1개 50원 기준)</p>
-      <p style="margin:0 0 12px 0;color:#38f2c7;font-size:13px;line-height:1.5;">☕ 회의 중 소모된 커피 비용 환산: 아메리카노 0잔 (0원)</p>
-      <p style="margin:0 0 12px 0;color:#38f2c7;font-size:13px;line-height:1.5;" id="savingTransitDistanceText">🚌 회의 비용으로 절약했을 때 탈 수 있는 대중교통 거리: 0km (1회 1,500원 기준)</p>
-      <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px;">
-        <span style="font-size:14px;color:#9ba3af;">회의 중단 시 예상 누적 절감액</span>
-        <span style="font-size:24px;font-weight:700;color:#38f2c7;" id="savingAmount">0원</span>
-      </div>
-      <p style="font-size:14px;color:#38f2c7;margin:8px 0 12px;font-weight:700;" id="savingCoffeeChickenPhrase">회의 비용 환산 커피/치킨 횟수: 커피 0잔 / 치킨 0마리</p>
-      <p style="margin:0 0 12px 0;color:#38f2c7;font-size:14px;font-weight:700;line-height:1.5;" id="annualLaborSavingCompareText">
-        이번 회의 비용을 절약했을 때의 연간 인건비 절감액 비교: 0원
-      </p>
-      <p style="margin:0 0 12px 0;color:#38f2c7;font-size:14px;font-weight:700;line-height:1.5;" id="meetingCostSavingPhrase">
-        회의당 예상 절감 비용 환산: 1분 단축 시 약 0원 절감
-      </p>
-      <p style="margin:0;color:#9ba3af;font-size:13px;line-height:1.5;">
-        회의를 1분 일찍 끝내거나 참석자를 줄이면 이 금액만큼 회의 비용이 즉시 절감됩니다. 체류 시간을 줄이고 효율을 높여보세요.
-      </p>
-      <p style="margin:8px 0 0;color:#38f2c7;font-size:13px;line-height:1.5;">
-        💡 회의비용 절감 팁: 안건 없는 회의는 만들지 말고, 15분 단위로 짧게 진행하세요. 서서 하는 스탠딩 미팅도 비용 절감에 효과적입니다.
-      </p>
-      <p style="margin:8px 0 0;color:#38f2c7;font-size:13px;line-height:1.5;font-weight:700;">
-        💡 한 줄 팁: 회의 시작 전 안건을 공유하고 결론이 나면 즉시 종료하여 비용을 아끼세요.
-      </p>
-      <p style="margin:8px 0 0;color:#38f2c7;font-size:13px;line-height:1.5;" id="carbonEmissionDisplay">
-        🌱 회의 중 누적 이산화탄소 배출량: 0.0g
-      </p>
-      <p style="margin-top:12px;margin-bottom:0;color:#f4f6f8;font-size:13px;line-height:1.5;border-top:1px solid rgba(255,255,255,0.06);padding-top:12px;">
-        오늘 가장 많이 절감된 회의 비용: <span style="color:#38f2c7;font-weight:700;">120,000원</span>
-      </p>
-    </section>
-
     <!-- ================= 회의 비용 아끼는 팁 ================= -->
     <section class="card" aria-labelledby="meetingTipTitle">
       <div class="card-head">
@@ -1577,10 +1534,6 @@ document.addEventListener('keydown', (e) => {
       </div>
       <div style="margin-top:10px;display:flex;">
         <button type="button" id="downloadWallpaperBtn" style="width:100%;min-height:44px;background:rgba(56,242,199,0.12);color:#38f2c7;border:1px solid rgba(56,242,199,0.3);border-radius:6px;font-weight:700;cursor:pointer;">모바일 배경화면용 이미지 저장</button>
-      </div>
-      <div style="margin-top:16px;display:flex;align-items:center;justify-content:space-between;background:rgba(56,242,199,0.04);border:1px solid rgba(56,242,199,0.2);border-radius:6px;padding:12px 16px;">
-        <span style="font-size:14px;color:#f4f6f8;font-weight:700;">절약 가능한 연간 총액 표시</span>
-        <span style="font-size:16px;font-weight:700;color:#38f2c7;" id="annualSavingTotal">0원</span>
       </div>
       <div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;background:rgba(56,242,199,0.04);border:1px solid rgba(56,242,199,0.2);border-radius:6px;padding:12px 16px;">
         <span style="font-size:14px;color:#f4f6f8;font-weight:700;">회의 비용 증가 효과음 (브라우저 오디오)</span>
