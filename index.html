@@ -1644,6 +1644,19 @@ h1 em{font-style:normal;color:var(--mm-mint)}
     var cardEl = document.querySelector('.card') || el.costValue.closest('.card');
     if (cardEl) {
       cardEl.appendChild(receiptCopyBtn);
+      var bottomDirectCopyBtn = document.createElement('button');
+      bottomDirectCopyBtn.type = 'button';
+      bottomDirectCopyBtn.id = 'bottomDirectCopyBtn';
+      bottomDirectCopyBtn.style.cssText = 'width:100%;min-height:44px;margin-top:12px;background:#38f2c7;color:#060809;border:none;border-radius:6px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;';
+      bottomDirectCopyBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>회의 비용 텍스트 바로 복사';
+      bottomDirectCopyBtn.addEventListener('click', function () {
+        var costText = el.costValue ? el.costValue.textContent : '0원';
+        var timeText = el.timeValue ? el.timeValue.textContent : '0분';
+        var text = '회의 비용: ' + costText + ' (소요 시간: ' + timeText + ')';
+        copyText(text, '회의 비용을 텍스트로 바로 복사했어요.');
+        track('bottom_direct_copy');
+      });
+      cardEl.appendChild(bottomDirectCopyBtn);
       var meetingSummaryCopyBtn = document.createElement('button');
       meetingSummaryCopyBtn.type = 'button';
       meetingSummaryCopyBtn.id = 'meetingSummaryCopyBtn';
