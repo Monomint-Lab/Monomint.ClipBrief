@@ -1291,11 +1291,30 @@ h1 em{font-style:normal;color:var(--mm-mint)}
       <div class="card-head">
         <h2 id="shareTitle">이 결과 공유하기</h2>
       </div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
         <button type="button" id="shareKakaoBtn" style="flex:1;min-width:140px;min-height:44px;background:#38f2c7;color:#060809;border:0;border-radius:6px;font-weight:700;cursor:pointer;">카카오톡 공유</button>
         <button type="button" id="shareLinkBtn" style="flex:1;min-width:140px;min-height:44px;background:rgba(255,255,255,0.06);color:#f4f6f8;border:1px solid rgba(255,255,255,0.12);border-radius:6px;font-weight:700;cursor:pointer;">링크 복사</button>
       </div>
+      <div class="room-rental-notice" style="margin-top:0;">
+        참여자별 커피 환산: <span id="perPersonCoffeeText">0</span>잔 가격에 해당합니다.
+      </div>
     </section>
+    <script>
+      (function() {
+        function updateCoffeeConv() {
+          var costEl = document.getElementById('totalCost');
+          var peopleEl = document.getElementById('people');
+          var textEl = document.getElementById('perPersonCoffeeText');
+          if (!costEl || !peopleEl || !textEl) return;
+          var rawCost = parseFloat(costEl.textContent.replace(/[^0-9.]/g, '')) || 0;
+          var people = parseInt(peopleEl.value, 10) || 1;
+          var perPerson = rawCost / people;
+          var coffeeCount = (perPerson / 4500).toFixed(1);
+          textEl.textContent = coffeeCount;
+        }
+        setInterval(updateCoffeeConv, 500);
+      })();
+    </script>
 
     <section class="card" aria-labelledby="socialShareTitle">
       <div class="card-head">
