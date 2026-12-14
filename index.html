@@ -1443,6 +1443,18 @@ document.addEventListener('keydown', (e) => {
 });
 </script>
 
+    <!-- ================= 참석자 빠른 조절 ================= -->
+    <section class="card" aria-labelledby="participantSliderTitle">
+      <div class="card-head">
+        <h2 id="participantSliderTitle">회의 시작 전 참여 인원 조절</h2>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <label for="quickParticipantSlider" style="font-size:14px;color:#f4f6f8;font-weight:700;">참여 인원</label>
+        <span id="quickParticipantVal" style="font-size:16px;font-weight:700;color:#38f2c7;">5명</span>
+      </div>
+      <input type="range" id="quickParticipantSlider" min="1" max="30" value="5" style="width:100%;min-height:44px;accent-color:#38f2c7;cursor:pointer;">
+    </section>
+
     <!-- ================= 실시간 절감 금액 ================= -->
     <section class="card" aria-labelledby="savingTitle">
       <div class="card-head">
