@@ -1294,6 +1294,10 @@ h1 em{font-style:normal;color:var(--mm-mint)}
         <h2 id="totalCostSummaryTitle">회의 총 소요 비용 요약</h2>
         <span class="card-note">최종 정산</span>
       </div>
+      <div style="margin-bottom:16px;">
+        <label for="meetingTopicInput" style="display:block;font-size:13px;color:#9ba3af;margin-bottom:6px;">회의 주제 입력</label>
+        <input type="text" id="meetingTopicInput" placeholder="예: 2분기 마케팅 전략 수립 회의" style="width:100%;min-height:44px;background:#060809;border:1px solid rgba(56,242,199,0.3);border-radius:6px;color:#f4f6f8;padding:0 12px;font-size:15px;outline:none;">
+      </div>
       <p style="font-size:13px;color:#38f2c7;margin:0 0 12px;font-weight:700;animation:costPulse 1.5s infinite;">💡 1분당 증가하는 비용 실시간 애니메이션: 참석 인원 및 시급 기준 초·분 단위 급증</p><style>@keyframes costPulse { 0% { opacity: 0.7; transform: scale(1); } 50% { opacity: 1; transform: scale(1.02); } 100% { opacity: 0.7; transform: scale(1); } }</style>
       <div style="margin-bottom:16px;">
         <p style="font-size:13px;color:#38f2c7;margin:0 0 10px;font-weight:700;">현재 회의 참석 인원: <span id="highlightAttendeeDisplay">5명</span></p>
@@ -1314,6 +1318,7 @@ h1 em{font-style:normal;color:var(--mm-mint)}
         <p style="font-size:14px;color:#9ba3af;margin:0 0 8px;">타이머 종료 시 총 소요된 회의 비용</p>
         <p style="font-size:14px;color:#38f2c7;margin:0 0 6px;font-weight:700;" id="timeBasedCostSummaryText">이번 회의 비용을 소모된 시간 기준으로 환산합니다.</p>
         <p style="font-size:36px;font-weight:700;color:#38f2c7;margin:0;" id="totalCostSummaryNum">0원</p>
+        <p style="font-size:14px;color:#9ba3af;margin:6px 0 0;" id="realtimeMeetingCostText">예상 소모 비용: <span style="color:#38f2c7;font-weight:700;">0원</span></p>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   const touchArea = document.getElementById('mobileTimerTouchArea');
@@ -1331,6 +1336,17 @@ document.addEventListener('DOMContentLoaded', () => {
         triggerToggle();
       }
     });
+  }
+  const totalCostNum = document.getElementById('totalCostSummaryNum');
+  const realtimeText = document.getElementById('realtimeMeetingCostText');
+  if (totalCostNum && realtimeText) {
+    const observer = new MutationObserver(() => {
+      const span = realtimeText.querySelector('span');
+      if (span) {
+        span.textContent = totalCostNum.textContent;
+      }
+    });
+    observer.observe(totalCostNum, { childList: true, characterData: true, subtree: true });
   }
 });
 </script>
@@ -1360,6 +1376,22 @@ document.addEventListener('DOMContentLoaded', () => {
           <p style="font-size:14px;color:#f4f6f8;margin:0;" id="attendeeCostBreakdown">1인당 분담 비용: 0원</p>
           <p style="font-size:14px;color:#38f2c7;margin:6px 0 0;font-weight:700;" id="attendeeCumulativeBreakdown">참석자별 누적 비용 분담액: 0원</p>
           <p style="font-size:13px;color:#38f2c7;margin:8px 0 0;" id="costEfficiencyText">참석자 수 대비 비용 효율 평가: 보통 (1인당 비용 적정)</p>
+        </div>
+      </div>
+      <div style="margin:16px 0;background:rgba(56,242,199,0.04);border:1px solid rgba(56,242,199,0.2);border-radius:8px;padding:12px;">
+        <div style="font-size:13px;font-weight:700;color:#38f2c7;margin-bottom:8px;">회의 인원별 실시간 분할 비용 표</div>
+        <div style="overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:13px;color:#f4f6f8;text-align:center;">
+            <thead>
+              <tr style="border-bottom:1px solid rgba(56,242,199,0.2);color:#9ba3af;">
+                <th style="padding:6px;font-weight:500;">참석자 번호</th>
+                <th style="padding:6px;font-weight:500;">개인별 분할 비용</th>
+              </tr>
+            </thead>
+            <tbody id="attendeeSplitTableBody">
+              <tr><td colspan="2" style="padding:12px;color:#9ba3af;">참석자 데이터를 계산 중입니다...</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
       <p style="margin:0;color:#9ba3af;font-size:13px;line-height:1.5;text-align:center;">
@@ -1424,6 +1456,18 @@ document.addEventListener('keydown', (e) => {
   }
 });
 </script>
+
+    <!-- ================= 참석자 빠른 조절 ================= -->
+    <section class="card" aria-labelledby="participantSliderTitle">
+      <div class="card-head">
+        <h2 id="participantSliderTitle">회의 시작 전 참여 인원 조절</h2>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <label for="quickParticipantSlider" style="font-size:14px;color:#f4f6f8;font-weight:700;">참여 인원</label>
+        <span id="quickParticipantVal" style="font-size:16px;font-weight:700;color:#38f2c7;">5명</span>
+      </div>
+      <input type="range" id="quickParticipantSlider" min="1" max="30" value="5" style="width:100%;min-height:44px;accent-color:#38f2c7;cursor:pointer;">
+    </section>
 
     <!-- ================= 회의 비용 아끼는 팁 ================= -->
     <section class="card" aria-labelledby="meetingTipTitle">
@@ -1698,7 +1742,7 @@ document.addEventListener('keydown', (e) => {
     shareTextBtn.type = 'button';
     shareTextBtn.id = 'shareTextBtn';
     shareTextBtn.style.cssText = 'width:100%;min-height:44px;margin-top:12px;background:#38f2c7;color:#060809;border:none;border-radius:6px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;';
-    shareTextBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>공유용 텍스트 복사';
+    shareTextBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>회의 결과 공유용 텍스트 복사';
     var sliderContainer = document.querySelector('.slider-section') || (el.costValue ? el.costValue.closest('section') : null);
     if (sliderContainer && !document.getElementById('shareTextBtn')) {
       sliderContainer.appendChild(shareTextBtn);
@@ -1844,6 +1888,21 @@ document.addEventListener('keydown', (e) => {
     var cardEl = document.querySelector('.card') || el.costValue.closest('.card');
     if (cardEl) {
       cardEl.appendChild(receiptCopyBtn);
+      var meetingSummaryCopyBtn = document.createElement('button');
+      meetingSummaryCopyBtn.type = 'button';
+      meetingSummaryCopyBtn.id = 'meetingSummaryCopyBtn';
+      meetingSummaryCopyBtn.style.cssText = 'width:100%;min-height:44px;margin-top:12px;background:rgba(56,242,199,0.12);color:#38f2c7;border:1px solid rgba(56,242,199,0.3);border-radius:6px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;';
+      meetingSummaryCopyBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>회의 결과 요약 복사';
+      meetingSummaryCopyBtn.addEventListener('click', function () {
+        var costText = el.costValue ? el.costValue.textContent : '0원';
+        var timeText = el.timeValue ? el.timeValue.textContent : '0분';
+        var memoInputEl = document.getElementById('meetingMemo');
+        var memoText = memoInputEl ? memoInputEl.value : '';
+        var text = '[회의 결과 요약]\n- 소요 시간: ' + timeText + '\n- 누적 비용: ' + costText + '\n- 주요 메모: ' + (memoText || '없음') + '\n- 일시: ' + new Date().toLocaleString() + '\n------------------\n' + window.location.href;
+        copyText(text, '회의 결과 요약을 클립보드에 복사했어요.');
+        track('meeting_summary_copy');
+      });
+      cardEl.appendChild(meetingSummaryCopyBtn);
       var memoWrap = document.createElement('div');
       memoWrap.style.cssText = 'margin-top:16px;background:rgba(255,255,255,0.03);border:1px solid rgba(56,242,199,0.15);border-radius:8px;padding:12px;';
       memoWrap.innerHTML = '<label for="meetingMemo" style="display:block;font-size:13px;color:#38f2c7;font-weight:700;margin-bottom:6px;">회의 핵심 결론 메모</label>' +
