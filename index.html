@@ -1789,7 +1789,7 @@ document.addEventListener('keydown', (e) => {
     shareTextBtn.type = 'button';
     shareTextBtn.id = 'shareTextBtn';
     shareTextBtn.style.cssText = 'width:100%;min-height:44px;margin-top:12px;background:#38f2c7;color:#060809;border:none;border-radius:6px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;';
-    shareTextBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>공유용 텍스트 복사';
+    shareTextBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>회의 결과 공유용 텍스트 복사';
     var sliderContainer = document.querySelector('.slider-section') || (el.costValue ? el.costValue.closest('section') : null);
     if (sliderContainer && !document.getElementById('shareTextBtn')) {
       sliderContainer.appendChild(shareTextBtn);
