@@ -1364,6 +1364,22 @@ document.addEventListener('DOMContentLoaded', () => {
           <p style="font-size:13px;color:#38f2c7;margin:8px 0 0;" id="costEfficiencyText">참석자 수 대비 비용 효율 평가: 보통 (1인당 비용 적정)</p>
         </div>
       </div>
+      <div style="margin:16px 0;background:rgba(56,242,199,0.04);border:1px solid rgba(56,242,199,0.2);border-radius:8px;padding:12px;">
+        <div style="font-size:13px;font-weight:700;color:#38f2c7;margin-bottom:8px;">회의 인원별 실시간 분할 비용 표</div>
+        <div style="overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:13px;color:#f4f6f8;text-align:center;">
+            <thead>
+              <tr style="border-bottom:1px solid rgba(56,242,199,0.2);color:#9ba3af;">
+                <th style="padding:6px;font-weight:500;">참석자 번호</th>
+                <th style="padding:6px;font-weight:500;">개인별 분할 비용</th>
+              </tr>
+            </thead>
+            <tbody id="attendeeSplitTableBody">
+              <tr><td colspan="2" style="padding:12px;color:#9ba3af;">참석자 데이터를 계산 중입니다...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
       <p style="margin:0;color:#9ba3af;font-size:13px;line-height:1.5;text-align:center;">
         참석자 수와 시급을 바탕으로 실시간 집계된 최종 회의 비용입니다.
       </p>
