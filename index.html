@@ -1295,6 +1295,32 @@ h1 em{font-style:normal;color:var(--mm-mint)}
           2. 의자 없이 서서 진행하는 스탠딩 미팅을 활용하면 회의 시간을 절반으로 줄일 수 있습니다.
         </p>
       </details>
+      <div style="margin-top:12px;background:rgba(56,242,199,0.06);border:1px solid rgba(56,242,199,0.2);border-radius:6px;padding:10px 14px;overflow:hidden;position:relative;">
+        <div id="rollingTipText" style="font-size:13px;color:#38f2c7;white-space:nowrap;animation:rollingTip 12s linear infinite;">💡 회의 비용 절감 팁: 안건 없는 회의는 열지 말고 30분 단위로 짧게 끝내세요.</div>
+      </div>
+      <style>
+      @keyframes rollingTip {
+        0% { transform: translateX(100%); }
+        100% { transform: translateX(-100%); }
+      }
+      </style>
+      <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        const tips = [
+          "💡 회의 비용 절감 팁: 안건 없는 회의는 열지 말고 30분 단위로 짧게 끝내세요.",
+          "💡 회의 비용 절감 팁: 참석자는 6명 이하로 제한하고 결정권자만 참여시키세요.",
+          "💡 회의 비용 절감 팁: 회의록은 한 사람만 작성하고 즉시 공유하세요."
+        ];
+        let tipIndex = 0;
+        const tipEl = document.getElementById('rollingTipText');
+        if (tipEl) {
+          setInterval(function() {
+            tipIndex = (tipIndex + 1) % tips.length;
+            tipEl.textContent = tips[tipIndex];
+          }, 6000);
+        }
+      });
+      </script>
     </section>
 
     <section class="card" aria-labelledby="participantCostTitle">
