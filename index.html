@@ -1650,8 +1650,9 @@ h1 em{font-style:normal;color:var(--mm-mint)}
       var costText = el.costValue ? el.costValue.textContent : '0원';
       var timeText = el.timeValue ? el.timeValue.textContent : '0분';
       var wageText = el.realHourly ? el.realHourly.textContent : '0원';
-      var text = '[MonoMint ClipBrief 회의록]\n소요 시간: ' + timeText + '\n누적 비용: ' + costText + '\n실제 시급: ' + wageText + '\n' + window.location.href;
-      copyText(text, '회의록 내용을 클립보드에 복사했어요.');
+      var savedCostText = document.getElementById('savedCostValue') ? document.getElementById('savedCostValue').textContent : '0원';
+      var text = '[MonoMint ClipBrief 회의록]\n소요 시간: ' + timeText + '\n누적 비용: ' + costText + '\n실제 시급: ' + wageText + '\n절감된 비용: ' + savedCostText + '\n' + window.location.href;
+      copyText(text, '회의록 내용과 절감된 비용이 클립보드에 복사되었습니다.');
       track('share_brief_copy');
     });
   }
