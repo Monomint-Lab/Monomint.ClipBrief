@@ -1567,6 +1567,29 @@ h1 em{font-style:normal;color:var(--mm-mint)}
       copyText(text, '회의 비용 결과 링크가 클립보드에 복사되었습니다.');
       track('share_total_cost');
     });
+    if (el.shareLinkBtn) {
+      var shareCopyMainBtn = document.createElement('button');
+      shareCopyMainBtn.type = 'button';
+      shareCopyMainBtn.id = 'shareCopyMainBtn';
+      shareCopyMainBtn.style.cssText = 'width:100%;min-height:44px;margin-top:12px;background:#38f2c7;color:#060809;border:none;border-radius:6px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;';
+      shareCopyMainBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>공유용 텍스트 클립보드 복사';
+      var parentContainer = el.shareLinkBtn.parentNode;
+      if (parentContainer && !document.getElementById('shareCopyMainBtn')) {
+        parentContainer.insertBefore(shareCopyMainBtn, el.shareLinkBtn);
+      }
+      shareCopyMainBtn.onclick = function() {
+        var costText = el.costValue ? el.costValue.textContent : '0원';
+        var timeText = el.timeValue ? el.timeValue.textContent : '0분';
+        var text = '[MonoMint ClipBrief]\n회의 시간: ' + timeText + '\n누적 비용: ' + costText + '\n' + window.location.href;
+        copyText(text, '공유용 텍스트를 클립보드에 복사했습니다.');
+        var originalHTML = shareCopyMainBtn.innerHTML;
+        shareCopyMainBtn.textContent = '복사 완료!';
+        setTimeout(function() {
+          shareCopyMainBtn.innerHTML = originalHTML;
+        }, 1000);
+        track('share_clipboard_copy_event');
+      };
+    }
     var shareCopyBtn = document.createElement('button');
     shareCopyBtn.type = 'button';
     shareCopyBtn.id = 'shareCopyBtn';
