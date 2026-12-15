@@ -81,7 +81,7 @@ git status                         # 남의 변경이 없는지 확인
 
 ## 6. 이 저장소 — `Monomint-Lab/Monomint.ClipBrief`
 
-**무엇:** **"이 회의 얼마짜리?" v2.1.1** — 회의 참석자 수와 시급을 넣고 타이머를 돌리면 회의 중 쌓이는 비용을 실시간으로 보여주는 한 장짜리 도구. 결과 화면은 총액을 일상 단위(커피·회식비·삼각김밥 등)로 환산합니다. 서버·로그인·DB 없음, 입력값은 브라우저 안에만. GitHub Pages `main` 루트 배포, `https://monomint-lab.github.io/Monomint.ClipBrief/`.
+**무엇:** **"이 회의 얼마짜리?" v2.1.2** — 회의 참석자 수와 시급을 넣고 타이머를 돌리면 회의 중 쌓이는 비용을 실시간으로 보여주는 한 장짜리 도구. 결과 화면은 총액을 일상 단위(커피·회식비·삼각김밥 등)로 환산합니다. 서버·로그인·DB 없음, 입력값은 브라우저 안에만. GitHub Pages `main` 루트 배포, `https://monomint-lab.github.io/Monomint.ClipBrief/`.
 
 **파일 지도**
 ```
@@ -101,7 +101,7 @@ python3 tools/qa.py --json    # 결과를 기계용으로 볼 때
 - 이 저장소에는 **GitHub Actions CI가 없습니다.** 로컬 `tools/qa.py` 결과가 유일한 게이트이므로 통과 결과를 PR 본문과 보고에 적습니다.
 
 **이 저장소 고유 규칙**
-- **버전 규칙**: `index.html` 헤더의 `.pill` 값(현재 `v2.1.1`)과 `tools/qa.py`의 `PAGES`에 적힌 기대 pill이 같아야 합니다. pill만 올리고 qa.py를 두면 경고가 납니다.
+- **버전 규칙**: `index.html` 헤더의 `.pill` 값(현재 `v2.1.2`)과 `tools/qa.py`의 `PAGES`에 적힌 기대 pill이 같아야 합니다. pill만 올리고 qa.py를 두면 경고가 납니다.
 - **계산·타이머 계약**: 참석자 수 × 시급으로 1초당 비용을 계산하고, 일시정지·초기화·프리셋이 모두 동작해야 합니다. qa.py가 이 조작을 직접 눌러 보므로 깨지면 P0입니다.
 - **데이터는 브라우저 밖으로 나가지 않습니다.** 입력값은 `localStorage`에만 남기고 서버 전송·외부 API·새 분석 도구를 넣지 않습니다.
 - **광고·추적 코드**: GA4 `G-SLP33NQ8TS`와 AdSense `ca-pub-4329093663684341`이 페이지에 있습니다. 새 스크립트를 넣거나 수집 항목이 늘면 `privacy.html`·`terms.html` 문구를 같은 날 맞춥니다. 두 문서에는 GA4·AdSense·canonical·문의 메일·`by Carpe.diem`과 앱으로 돌아가는 링크가 있어야 하며, `tools/qa.py`의 `LEGAL_MARKERS`가 이를 검사합니다. `sitemap.xml`은 앱과 두 문서 세 주소를 답니다.
