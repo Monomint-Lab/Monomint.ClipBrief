@@ -821,7 +821,7 @@ h1 em{font-style:normal;color:var(--mm-mint)}
       </span>
     </a>
     <div class="top-right">
-      <span class="pill">v2.1.1</span>
+      <span class="pill">v2.1.2</span>
       <a class="navlink" href="#guide">가이드</a>
     </div>
   </div>
@@ -1346,28 +1346,6 @@ h1 em{font-style:normal;color:var(--mm-mint)}
       </script>
     </section>
 
-    <section class="card" aria-labelledby="participantCostTitle">
-      <div class="card-head">
-        <h2 id="participantCostTitle">참여자별 누적 비용</h2>
-      </div>
-      <div style="overflow-x:auto;">
-        <table style="width:100%;border-collapse:collapse;font-size:13px;color:#f4f6f8;">
-          <thead>
-            <tr style="border-bottom:1px solid rgba(56,242,199,0.2);text-align:left;">
-              <th style="padding:8px;color:#94a3b8;font-weight:500;">참여자</th>
-              <th style="padding:8px;color:#94a3b8;font-weight:500;">시급</th>
-              <th style="padding:8px;color:#94a3b8;font-weight:500;text-align:right;">누적 비용</th>
-            </tr>
-          </thead>
-          <tbody id="participantCostTableBody">
-            <tr>
-              <td colspan="3" style="padding:12px;text-align:center;color:#94a3b8;">참여자 정보가 없습니다.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
     <section class="card" aria-labelledby="shareTitle">
       <div class="card-head">
         <h2 id="shareTitle">이 결과 공유하기</h2>
@@ -1376,47 +1354,7 @@ h1 em{font-style:normal;color:var(--mm-mint)}
         <button type="button" id="shareKakaoBtn" style="flex:1;min-width:140px;min-height:44px;background:#38f2c7;color:#060809;border:0;border-radius:6px;font-weight:700;cursor:pointer;">카카오톡 공유</button>
         <button type="button" id="shareLinkBtn" style="flex:1;min-width:140px;min-height:44px;background:rgba(255,255,255,0.06);color:#f4f6f8;border:1px solid rgba(255,255,255,0.12);border-radius:6px;font-weight:700;cursor:pointer;">링크 복사</button>
       </div>
-      <div class="room-rental-notice" style="margin-top:0;">
-        참여자별 커피 환산: <span id="perPersonCoffeeText">0</span>잔 가격에 해당합니다.<br>
-        이번 회의 비용 환산: 편의점 도시락 <span id="lunchBoxText">0</span>개 가격에 해당합니다.<br>
-        회의 비용만큼 절약된 시간: <span id="savedTimeText">0</span>시간 (<span id="savedTimeWorkText">0</span>일치 업무 시간)<br>
-        참석자 전체 커피 환산: <span id="totalCoffeeText">0</span>잔 가격에 해당합니다.
-      </div>
     </section>
-    <script>
-      (function() {
-        function updateSavedTime() {
-          var costEl = document.getElementById('totalCost');
-          var timeTextEl = document.getElementById('savedTimeText');
-          var workTextEl = document.getElementById('savedTimeWorkText');
-          if (!costEl || !timeTextEl || !workTextEl) return;
-          var rawCost = parseFloat(costEl.textContent.replace(/[^0-9.]/g, '')) || 0;
-          var hourlyRate = 20000; 
-          var hours = rawCost / hourlyRate;
-          var days = hours / 8;
-          timeTextEl.textContent = hours.toFixed(1);
-          workTextEl.textContent = days.toFixed(1);
-        }
-        setInterval(updateSavedTime, 500);
-      })();
-    </script>
-    <script>
-      (function() {
-        function updateCoffeeConv() {
-          var costEl = document.getElementById('totalCost');
-          var textEl = document.getElementById('perPersonCoffeeText');
-          var totalCoffeeTextEl = document.getElementById('totalCoffeeText');
-          if (!costEl || !textEl) return;
-          var rawCost = parseFloat(costEl.textContent.replace(/[^0-9.]/g, '')) || 0;
-          var coffeeCount = (rawCost / 4500).toFixed(1);
-          textEl.textContent = coffeeCount;
-          if (totalCoffeeTextEl) {
-            totalCoffeeTextEl.textContent = coffeeCount;
-          }
-        }
-        setInterval(updateCoffeeConv, 500);
-      })();
-    </script>
 
     <section class="card" aria-labelledby="socialShareTitle">
       <div class="card-head">
@@ -1534,7 +1472,7 @@ h1 em{font-style:normal;color:var(--mm-mint)}
 
   if (el.shareLinkBtn) {
     el.shareLinkBtn.addEventListener('click', function () {
-      var costText = el.costValue ? el.costValue.textContent : '0원';
+      var costText = (el.costValue ? el.costValue.textContent : '0') + '원';
       var text = '[MonoMint ClipBrief] 회의 비용 결과: ' + costText + ' (' + window.location.href + ')';
       copyText(text, '회의 비용 결과를 복사했어요.');
       track('share_link');
@@ -1542,7 +1480,7 @@ h1 em{font-style:normal;color:var(--mm-mint)}
   }
   
   function updateSocialShareLinks() {
-    var costText = el.costValue ? el.costValue.textContent : '0원';
+    var costText = (el.costValue ? el.costValue.textContent : '0') + '원';
     var peopleText = el.people ? el.people.value : '5';
     var shareMsg = '회의 총비용: ' + costText + ' (참석자 ' + peopleText + '명) - MonoMint ClipBrief 회의 비용 계산기';
     var currentUrl = window.location.href;
@@ -1567,8 +1505,8 @@ h1 em{font-style:normal;color:var(--mm-mint)}
   updateSocialShareLinks();
   if (el.shareKakaoBtn) {
     el.shareKakaoBtn.addEventListener('click', function () {
-      var costText = el.costValue ? el.costValue.textContent : '0원';
-      var wageText = el.realHourly ? el.realHourly.textContent : '0원';
+      var costText = (el.costValue ? el.costValue.textContent : '0') + '원';
+      var wageText = (el.realHourly ? el.realHourly.textContent : '0') + '원';
       var text = '[MonoMint ClipBrief]\n실시간 누적 비용: ' + costText + '\n현재 시급: ' + wageText + '\n' + window.location.href;
       copyText(text, '실시간 누적 비용과 시급을 복사했어요. 카카오톡에 붙여넣어 주세요.');
       track('share_kakao');
@@ -1585,7 +1523,7 @@ h1 em{font-style:normal;color:var(--mm-mint)}
       shareContainer.insertBefore(totalCostShareBtn, shareContainer.firstChild);
     }
     totalCostShareBtn.addEventListener('click', function () {
-      var costText = el.costValue ? el.costValue.textContent : '0원';
+      var costText = (el.costValue ? el.costValue.textContent : '0') + '원';
       var text = '지금 회의 비용이 ' + costText + '을 돌파했습니다! 실시간 타이머와 진짜 시급 계산기에서 확인해보세요. ' + window.location.href;
       copyText(text, '소셜 공유 문구가 클립보드에 복사되었습니다.');
       track('share_total_cost');
@@ -1617,21 +1555,6 @@ h1 em{font-style:normal;color:var(--mm-mint)}
     shareCopyBtn.style.cssText = 'flex:1;min-width:140px;min-height:44px;background:#38f2c7;color:#060809;border:1px solid #38f2c7;border-radius:6px;font-weight:700;cursor:pointer;';
     shareCopyBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>회의록 복사';
 
-    var shareTwitterCostBtn = document.createElement('button');
-    shareTwitterCostBtn.type = 'button';
-    shareTwitterCostBtn.id = 'shareTwitterCostBtn';
-    shareTwitterCostBtn.style.cssText = 'flex:1;min-width:140px;min-height:44px;background:#060809;color:#38f2c7;border:1px solid #38f2c7;border-radius:6px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;margin-top:8px;';
-    shareTwitterCostBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"></path></svg>오늘 절감된 회의 비용 트위터 공유';
-    if (shareCopyBtn.parentNode) {
-      shareCopyBtn.parentNode.insertBefore(shareTwitterCostBtn, shareCopyBtn.nextSibling);
-    }
-    shareTwitterCostBtn.addEventListener('click', function () {
-      var costText = el.costValue ? el.costValue.textContent : '0원';
-      var text = '오늘 절감된 회의 비용: ' + costText + ' #MonoMint #ClipBrief ' + window.location.href;
-      var twitterUrl = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text);
-      window.open(twitterUrl, '_blank');
-      track('share_twitter_cost');
-    });
     var checkListSection = document.querySelector('.card input[type="checkbox"]');
     if (checkListSection && checkListSection.closest('.card')) {
       var cardEl = checkListSection.closest('.card');
@@ -1639,20 +1562,12 @@ h1 em{font-style:normal;color:var(--mm-mint)}
     } else if (el.shareLinkBtn.parentNode) {
       el.shareLinkBtn.parentNode.insertBefore(shareCopyBtn, el.shareLinkBtn);
     }
-    var totalWonText = document.createElement('div');
-    totalWonText.id = 'totalWonText';
-    totalWonText.style.cssText = 'margin-top:8px;font-size:13px;color:#94a3b8;text-align:center;';
-    totalWonText.textContent = '총 비용 원화 환산: 0원';
-    if (shareCopyBtn.parentNode) {
-      shareCopyBtn.parentNode.insertBefore(totalWonText, shareCopyBtn.nextSibling);
-    }
     shareCopyBtn.addEventListener('click', function () {
-      var costText = el.costValue ? el.costValue.textContent : '0원';
-      var timeText = el.timeValue ? el.timeValue.textContent : '0분';
-      var wageText = el.realHourly ? el.realHourly.textContent : '0원';
-      var savedCostText = document.getElementById('savedCostValue') ? document.getElementById('savedCostValue').textContent : '0원';
-      var text = '[MonoMint ClipBrief 회의록]\n소요 시간: ' + timeText + '\n누적 비용: ' + costText + '\n실제 시급: ' + wageText + '\n절감된 비용: ' + savedCostText + '\n' + window.location.href;
-      copyText(text, '회의록 내용과 절감된 비용이 클립보드에 복사되었습니다.');
+      var costText = (el.costValue ? el.costValue.textContent : '0') + '원';
+      var timeText = el.elapsed ? el.elapsed.textContent : '00:00';
+      var wageText = (el.realHourly ? el.realHourly.textContent : '0') + '원';
+      var text = '[MonoMint ClipBrief 회의록]\n소요 시간: ' + timeText + '\n누적 비용: ' + costText + '\n실제 시급: ' + wageText + '\n' + window.location.href;
+      copyText(text, '회의록 내용을 클립보드에 복사했어요.');
       track('share_brief_copy');
     });
   }
@@ -1669,8 +1584,8 @@ h1 em{font-style:normal;color:var(--mm-mint)}
       el.shareLinkBtn.parentNode.insertBefore(shareTextBtn, el.shareLinkBtn);
     }
     shareTextBtn.onclick = function() {
-      var costText = el.costValue ? el.costValue.textContent : '0원';
-      var timeText = el.timeValue ? el.timeValue.textContent : '0분';
+      var costText = (el.costValue ? el.costValue.textContent : '0') + '원';
+      var timeText = el.elapsed ? el.elapsed.textContent : '00:00';
       var text = '[MonoMint ClipBrief]\n소요 시간: ' + timeText + '\n누적 비용: ' + costText + '\n' + window.location.href;
       copyText(text, '공유용 텍스트를 클립보드에 복사했어요.');
       var originalHTML = shareTextBtn.innerHTML;
@@ -1699,8 +1614,8 @@ h1 em{font-style:normal;color:var(--mm-mint)}
   }
   if (el.shareKakaoLiveBtn) {
     el.shareKakaoLiveBtn.addEventListener('click', function () {
-      var costText = el.costValue ? el.costValue.textContent : '0원';
-      var timeText = el.timeValue ? el.timeValue.textContent : '0분';
+      var costText = (el.costValue ? el.costValue.textContent : '0') + '원';
+      var timeText = el.elapsed ? el.elapsed.textContent : '00:00';
       var text = '[MonoMint ClipBrief]\n회의 비용: ' + costText + ' (' + timeText + ')\n' + window.location.href;
       copyText(text, '회의 비용 결과를 단톡방에 바로 붙여넣었어요.');
       track('share_kakao_live');
@@ -1717,8 +1632,8 @@ h1 em{font-style:normal;color:var(--mm-mint)}
       shareContainer.insertBefore(shareKakaoBtn, shareContainer.firstChild);
     }
     shareKakaoBtn.addEventListener('click', function () {
-      var costText = el.costValue ? el.costValue.textContent : '0원';
-      var timeText = el.timeValue ? el.timeValue.textContent : '0분';
+      var costText = (el.costValue ? el.costValue.textContent : '0') + '원';
+      var timeText = el.elapsed ? el.elapsed.textContent : '00:00';
       var text = '[MonoMint ClipBrief]\n회의 비용: ' + costText + '\n소요 시간: ' + timeText + '\n' + window.location.href;
       copyText(text, '카카오톡 공유 링크용 텍스트를 복사했어요. 채팅창에 붙여넣어 주세요.');
       track('share_kakao');
@@ -1735,7 +1650,7 @@ h1 em{font-style:normal;color:var(--mm-mint)}
       shareContainer.insertBefore(shareSmsBtn, shareContainer.firstChild);
     }
     shareSmsBtn.addEventListener('click', function () {
-      var costText = el.costValue ? el.costValue.textContent : '0원';
+      var costText = (el.costValue ? el.costValue.textContent : '0') + '원';
       var text = '이 회의 얼마짜리? 현재 누적 비용: ' + costText + ' ' + window.location.href;
       window.location.href = 'sms:?body=' + encodeURIComponent(text);
       track('share_sms');
@@ -1744,8 +1659,8 @@ h1 em{font-style:normal;color:var(--mm-mint)}
   var bannerCostBtn = document.querySelector('#bannerCostBtn');
   if (bannerCostBtn) {
     bannerCostBtn.addEventListener('click', function () {
-      var costText = el.costValue ? el.costValue.textContent : '30,000';
-      var text = '[MonoMint ClipBrief] 회의 비용: ' + costText + '원';
+      var costText = el.costValue ? el.costValue.textContent : '0';
+      var text = '[MonoMint ClipBrief] 회의 비용: ' + costText;
       var url = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(window.location.href);
       window.open(url, '_blank');
       track('share_twitter_banner');
@@ -1761,7 +1676,7 @@ h1 em{font-style:normal;color:var(--mm-mint)}
       el.shareLinkBtn.parentNode.insertBefore(shareTwitterBtn, el.shareLinkBtn.nextSibling);
     }
     shareTwitterBtn.addEventListener('click', function () {
-      var costText = el.costValue ? el.costValue.textContent : '0원';
+      var costText = (el.costValue ? el.costValue.textContent : '0') + '원';
       var text = '[MonoMint ClipBrief] 회의 비용: ' + costText;
       var url = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(window.location.href);
       window.open(url, '_blank');
@@ -1776,8 +1691,8 @@ h1 em{font-style:normal;color:var(--mm-mint)}
     feedbackCopyBtn.style.cssText = 'width:100%;min-height:44px;margin-top:16px;background:rgba(56,242,199,0.12);color:#38f2c7;border:1px solid rgba(56,242,199,0.25);border-radius:6px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;';
     feedbackCopyBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>회의 피드백 복사';
     feedbackCopyBtn.addEventListener('click', function () {
-      var costText = el.costValue ? el.costValue.textContent : '0원';
-      var timeText = el.timeValue ? el.timeValue.textContent : '0분';
+      var costText = (el.costValue ? el.costValue.textContent : '0') + '원';
+      var timeText = el.elapsed ? el.elapsed.textContent : '00:00';
       var text = '[MonoMint ClipBrief 회의 피드백]\n소요 시간: ' + timeText + '\n누적 비용: ' + costText + '\n' + window.location.href;
       copyText(text, '회의 피드백 내용을 클립보드에 복사했어요.');
       track('share_feedback_copy');
@@ -1791,8 +1706,8 @@ h1 em{font-style:normal;color:var(--mm-mint)}
     receiptCopyBtn.style.cssText = 'width:100%;min-height:44px;margin-top:12px;background:rgba(56,242,199,0.12);color:#38f2c7;border:1px solid rgba(56,242,199,0.3);border-radius:6px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;';
     receiptCopyBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>회의 비용 영수증 텍스트 복사';
     receiptCopyBtn.addEventListener('click', function () {
-      var costText = el.costValue ? el.costValue.textContent : '0원';
-      var timeText = el.timeValue ? el.timeValue.textContent : '0분';
+      var costText = (el.costValue ? el.costValue.textContent : '0') + '원';
+      var timeText = el.elapsed ? el.elapsed.textContent : '00:00';
       var partDetail = '';
       if (typeof participants !== 'undefined' && Array.isArray(participants) && participants.length > 0) {
         partDetail = '\n[참가자별 비용]\n';
@@ -1811,7 +1726,7 @@ h1 em{font-style:normal;color:var(--mm-mint)}
       var timeDisplayBadge = document.createElement('div');
       timeDisplayBadge.id = 'timeDisplayBadge';
       timeDisplayBadge.style.cssText = 'flex:1;min-height:44px;background:rgba(255,255,255,0.03);border:1px solid rgba(56,242,199,0.15);border-radius:6px;color:#f4f6f8;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 12px;';
-      timeDisplayBadge.innerHTML = '총 소요 시간: <span id="inlineTimeText" style="color:#38f2c7;margin-left:6px;">0분</span>';
+      timeDisplayBadge.innerHTML = '총 소요 시간: <span id="inlineTimeText" style="color:#38f2c7;margin-left:6px;">00:00</span>';
       receiptCopyBtn.style.cssText = 'flex:1;min-height:44px;margin-top:0;background:rgba(56,242,199,0.12);color:#38f2c7;border:1px solid rgba(56,242,199,0.3);border-radius:6px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;';
       timeAndCopyRow.appendChild(timeDisplayBadge);
       timeAndCopyRow.appendChild(receiptCopyBtn);
@@ -1822,9 +1737,9 @@ h1 em{font-style:normal;color:var(--mm-mint)}
       bottomDirectCopyBtn.style.cssText = 'width:100%;min-height:44px;margin-top:12px;background:#38f2c7;color:#060809;border:none;border-radius:6px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;';
       bottomDirectCopyBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>회의 비용 인당 분담액 텍스트 복사';
       bottomDirectCopyBtn.addEventListener('click', function () {
-        var costText = el.costValue ? el.costValue.textContent : '0원';
-        var timeText = el.timeValue ? el.timeValue.textContent : '0분';
-        var countEl = document.getElementById('participantCount') || document.getElementById('participantsCount');
+        var costText = (el.costValue ? el.costValue.textContent : '0') + '원';
+        var timeText = el.elapsed ? el.elapsed.textContent : '00:00';
+        var countEl = el.people;
         var countNum = countEl ? parseInt(countEl.value || countEl.textContent || '1', 10) : 1;
         if (isNaN(countNum) || countNum < 1) countNum = 1;
         var rawCost = el.costValue ? parseInt(el.costValue.textContent.replace(/[^0-9]/g, ''), 10) || 0 : 0;
@@ -1841,8 +1756,8 @@ h1 em{font-style:normal;color:var(--mm-mint)}
       downloadSummaryImgBtn.style.cssText = 'width:100%;min-height:44px;margin-top:12px;background:rgba(56,242,199,0.12);color:#38f2c7;border:1px solid rgba(56,242,199,0.3);border-radius:6px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;';
       downloadSummaryImgBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>회의 비용 요약 이미지 다운로드';
       downloadSummaryImgBtn.addEventListener('click', function () {
-        var costText = el.costValue ? el.costValue.textContent : '0원';
-        var timeText = el.timeValue ? el.timeValue.textContent : '0분';
+        var costText = (el.costValue ? el.costValue.textContent : '0') + '원';
+        var timeText = el.elapsed ? el.elapsed.textContent : '00:00';
         var canvas = document.createElement('canvas');
         canvas.width = 600;
         canvas.height = 315;
@@ -1882,8 +1797,8 @@ h1 em{font-style:normal;color:var(--mm-mint)}
       meetingSummaryCopyBtn.style.cssText = 'width:100%;min-height:44px;margin-top:12px;background:rgba(56,242,199,0.12);color:#38f2c7;border:1px solid rgba(56,242,199,0.3);border-radius:6px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;';
       meetingSummaryCopyBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>회의 결과 요약 복사';
       meetingSummaryCopyBtn.addEventListener('click', function () {
-        var costText = el.costValue ? el.costValue.textContent : '0원';
-        var timeText = el.timeValue ? el.timeValue.textContent : '0분';
+        var costText = (el.costValue ? el.costValue.textContent : '0') + '원';
+        var timeText = el.elapsed ? el.elapsed.textContent : '00:00';
         var memoInputEl = document.getElementById('meetingMemo');
         var memoText = memoInputEl ? memoInputEl.value : '';
         var text = '[회의 결과 요약]\n- 소요 시간: ' + timeText + '\n- 누적 비용: ' + costText + '\n- 주요 메모: ' + (memoText || '없음') + '\n- 일시: ' + new Date().toLocaleString() + '\n------------------\n' + window.location.href;
@@ -1911,7 +1826,7 @@ h1 em{font-style:normal;color:var(--mm-mint)}
       shareContainer.insertBefore(shareTwitterBtn, shareContainer.firstChild);
     }
     shareTwitterBtn.addEventListener('click', function () {
-      var costText = el.costValue ? el.costValue.textContent : '0원';
+      var costText = (el.costValue ? el.costValue.textContent : '0') + '원';
       var text = '[MonoMint ClipBrief] 회의 비용: ' + costText;
       var url = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(window.location.href);
       window.open(url, '_blank');
@@ -1928,7 +1843,7 @@ h1 em{font-style:normal;color:var(--mm-mint)}
       el.shareLinkBtn.parentNode.insertBefore(shareTimerBtn, el.shareLinkBtn.nextSibling);
     }
     shareTimerBtn.addEventListener('click', function () {
-      var costText = el.costValue ? el.costValue.textContent : '0원';
+      var costText = (el.costValue ? el.costValue.textContent : '0') + '원';
       var timeText = el.elapsed ? el.elapsed.textContent : '00:00';
       var text = '[MonoMint ClipBrief] 실시간 회의 타이머 공유\n경과 시간: ' + timeText + '\n누적 비용: ' + costText + '\n' + window.location.href;
       copyText(text, '타이머 상태와 링크를 복사했어요!');
@@ -2013,6 +1928,8 @@ h1 em{font-style:normal;color:var(--mm-mint)}
     el.costValue.textContent = won(value);
     el.costLine.classList.toggle('is-idle', value === 0 && !timer.running);
     el.elapsed.textContent = fmtClock(timer.elapsed);
+    var inlineTime = document.getElementById('inlineTimeText');
+    if (inlineTime) { inlineTime.textContent = el.elapsed.textContent; }
     el.rateLine.textContent = c.people + '명 · 1인 시급 ' + won(c.hourly) + '원';
     var perMin = c.hourly * c.people / 60;
     el.paceMin.innerHTML = won(perMin) + '<i>원</i>';
