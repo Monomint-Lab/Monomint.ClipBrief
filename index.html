@@ -150,9 +150,16 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 </script>
-<div style="padding:10px 16px;background:rgba(255,255,255,0.015);border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;gap:12px;font-size:12px;color:#b6c1be;">
-  <label for="hourlySlider" style="white-space:nowrap;">시급 조절</label>
-  <input id="hourlySlider" type="range" min="10000" max="150000" step="5000" value="30000" style="flex:1;accent-color:#38f2c7;cursor:pointer;height:24px;">
+<div style="padding:10px 16px;background:rgba(255,255,255,0.015);border-bottom:1px solid rgba(255,255,255,0.06);display:flex;flex-direction:column;gap:8px;font-size:12px;color:#b6c1be;">
+  <div style="display:flex;align-items:center;gap:12px;">
+    <label for="attendeesSlider" style="white-space:nowrap;">참석 인원</label>
+    <input id="attendeesSlider" type="range" min="1" max="30" step="1" value="5" style="flex:1;accent-color:#38f2c7;cursor:pointer;height:24px;">
+    <span id="attendeesSliderVal" style="color:#38f2c7;font-weight:700;width:32px;text-align:right;">5명</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <label for="hourlySlider" style="white-space:nowrap;">시급 조절</label>
+    <input id="hourlySlider" type="range" min="10000" max="150000" step="5000" value="30000" style="flex:1;accent-color:#38f2c7;cursor:pointer;height:24px;">
+  </div>
 </div>
 <style>
 @keyframes costPulse {
