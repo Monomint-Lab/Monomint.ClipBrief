@@ -41,7 +41,7 @@ LIB_DIRS = (
 # The version pill in <header>. A mismatch is a warning, not a blocker: the app
 # bumps its own version and the QA line follows in the same commit.
 PAGES = (
-    {"path": "", "label": "/", "pill": "v2.1.2"},
+    {"path": "", "label": "/", "pill": "v2.1.3"},
     {"path": "privacy.html", "label": "/privacy.html", "pill": "v1.0"},
     {"path": "terms.html", "label": "/terms.html", "pill": "v1.0"},
 )
