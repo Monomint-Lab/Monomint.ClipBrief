@@ -1,5 +1,9 @@
 # 이 회의 얼마짜리? (Monomint.ClipBrief)
 
+> **2026-12-20부터 이 도구는 도구함으로 옮겼습니다 → https://monomint-lab.github.io/Monomint.Services/apps/meeting-cost/**
+> 이 저장소의 `index.html`은 옛 주소를 살려 두는 리다이렉트 스텁입니다(`noindex`, canonical은 새 주소, 공유 링크의 `?…`·`#…`는 그대로 넘김).
+> 같은 오리진이라 저장값(`monomint.clipbrief.v2`)도 이어집니다. `privacy.html`·`terms.html`은 그대로 남깁니다. 아래 설명은 옮기기 전(v2.1.3) 기준입니다.
+
 회의 참석자 수와 연봉(또는 시급)을 넣고 타이머를 누르면, 회의 중에 쌓이는 비용을 1초마다 보여 주는 한 장짜리 도구입니다.
 두 번째 탭에서는 야근·통근·출근 준비 시간까지 넣은 "진짜 시급"을 계약서 시급과 비교합니다.
 
