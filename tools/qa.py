@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """MonoMint ClipBrief — one reusable verification run.
 
-The site is a single page: "이 회의 얼마짜리?" (meeting-cost timer + real hourly
-wage). This script is the QA gate the repo bot reads (`gate.py` G4·G5 /
-`repo_agent.py`): it checks the layout every phone sees and then drives the
-calculator itself — people/pay input, timer start, the money piling up, pause,
-reset and the people presets — so a broken button fails here instead of on the
-visitor's screen.
+"이 회의 얼마짜리?" moved to Monomint.Services (apps/meeting-cost/, 2026-12-20).
+The root index.html here is now only a redirect stub that keeps the old address
+(search index, shared links, bookmarks) alive. This script is the QA gate the
+repo bot reads (`gate.py` G4·G5 / `repo_agent.py`): it checks the stub's
+redirect markers, that a share link (#mode=cost&n=9…) still lands on the new
+tool with the same values, and the two legal documents that stay here.
 
     python3 tools/qa.py           # local: serve this folder over http.server
     python3 tools/qa.py --live    # https://monomint-lab.github.io/Monomint.ClipBrief/
@@ -41,7 +41,6 @@ LIB_DIRS = (
 # The version pill in <header>. A mismatch is a warning, not a blocker: the app
 # bumps its own version and the QA line follows in the same commit.
 PAGES = (
-    {"path": "", "label": "/", "pill": "v2.1.3"},
     {"path": "privacy.html", "label": "/privacy.html", "pill": "v1.0"},
     {"path": "terms.html", "label": "/terms.html", "pill": "v1.0"},
 )
@@ -58,9 +57,19 @@ LEGAL_MARKERS = (
     ("by Carpe.diem", "by Carpe.diem credit"),
     ('href="./"', "link back to the app"),
 )
-SITEMAP_PAGES = ("https://monomint-lab.github.io/Monomint.ClipBrief/",
-                 "https://monomint-lab.github.io/Monomint.ClipBrief/privacy.html",
+# The root address is a noindex redirect stub, so it is no longer in the sitemap.
+SITEMAP_PAGES = ("https://monomint-lab.github.io/Monomint.ClipBrief/privacy.html",
                  "https://monomint-lab.github.io/Monomint.ClipBrief/terms.html")
+# Where the old root address must send people. Every marker must stay in index.html.
+REDIRECT_TARGET = "https://monomint-lab.github.io/Monomint.Services/apps/meeting-cost/"
+STUB_MARKERS = (
+    ('<meta name="robots" content="noindex,follow">', "noindex"),
+    ('<link rel="canonical" href="%s">' % REDIRECT_TARGET, "canonical -> new tool"),
+    ('location.replace("%s" + location.search + location.hash)' % REDIRECT_TARGET, "JS redirect keeps ?query and #hash"),
+    ('<meta http-equiv="refresh" content="0; url=%s">' % REDIRECT_TARGET, "meta refresh fallback"),
+    ('class="go" id="go" href="%s"' % REDIRECT_TARGET, "visible link to the new address"),
+)
+SHARE_HASH = "#mode=cost&n=9&pay=7000&s=1"
 VIEWPORTS = ((390, 844), (320, 640), (1280, 900))
 MOBILE = (390, 320)  # where tap targets are measured (1280 is layout + console only)
 
@@ -323,6 +332,9 @@ def run(live=False):
                 failures.append("%s does not link %s" % (path, sibling))
             if path not in index_html:
                 failures.append("index.html footer does not link %s" % path)
+        for needle, label in STUB_MARKERS:
+            if needle not in index_html:
+                failures.append("index.html stub: missing %s" % label)
         sitemap = open(os.path.join(ROOT, "sitemap.xml"), encoding="utf-8").read()
         for loc in SITEMAP_PAGES:
             if "<loc>%s</loc>" % loc not in sitemap:
@@ -330,6 +342,16 @@ def run(live=False):
 
         # 1. HTTP — the page everywhere, plus every sitemap URL in live mode.
         http = {"pages": [], "sitemap": [], "sitemap_ok": None}
+        code, err = http_status(base)
+        http["pages"].append({"url": base, "status": code, "error": err})
+        if code != 200:
+            failures.append("HTTP / (stub) -> %s %s" % (code if code else "no response", short_err(err)))
+        code, err = http_status(REDIRECT_TARGET)
+        http["target"] = {"url": REDIRECT_TARGET, "status": code, "error": err}
+        if code is None:
+            raise ObservationError("redirect target unreachable (%s)" % short_err(err))
+        if code != 200:
+            failures.append("redirect target %s -> %s" % (REDIRECT_TARGET, code))
         for p in PAGES:
             url = base + p["path"]
             code, err = http_status(url)
@@ -465,14 +487,14 @@ def run(live=False):
                     "contrast_warnings": rec["contrast"],
                 })
 
-            # 4. Core-feature smoke — the calculator has to actually compute.
-            #    A fresh context starts with empty localStorage, so the page
-            #    opens on its own defaults (5명 · 연봉 5,000만원 · 0원).
+            # 4. Redirect smoke — the old address (plain, and with a share link)
+            #    must land on the new tool, keep the #hash, and the tool must
+            #    apply it. The tool's own QA lives in Monomint.Services; only
+            #    uncaught page errors on landing count here.
             smoke = {"ok": True, "steps": [], "samples": {}}
             ctx = browser.new_context(viewport={"width": 390, "height": 844}, locale=KO_LOCALE)
             page = ctx.new_page()
             smoke_errs = []
-            page.on("console", lambda m: smoke_errs.append(m.text) if m.type == "error" else None)
             page.on("pageerror", lambda e: smoke_errs.append(str(e)))
 
             def step(name, ok, info=""):
@@ -484,128 +506,22 @@ def run(live=False):
                 return page.evaluate(JS_COST)
 
             try:
-                page.goto(base, wait_until="load", timeout=30000)
-                page.wait_for_timeout(400)
+                # 옛 주소 그대로 → 새 도구 주소로 넘어가는가
+                page.goto(base, wait_until="commit", timeout=30000)
+                page.wait_for_url(REDIRECT_TARGET + "*", timeout=30000)
+                step("옛 주소 → 새 주소 이동", page.url.startswith(REDIRECT_TARGET), page.url)
 
-                s0 = sample()
-                smoke["samples"]["default"] = s0
-                step("기본값(5명·연봉 5,000만원·0원)", s0["people"] == "5" and s0["cost"] == 0 and s0["state"] == "대기",
-                     "people=%s cost=%s state=%s rate=%s" % (s0["people"], s0["cost"], s0["state"], s0["rate"]))
-
-                # 인원 7명 · 연봉 6,000만원
-                page.fill("#people", "7")
-                page.fill("#pay", "6000")
-                page.wait_for_timeout(250)
-                s1 = sample()
-                smoke["samples"]["input"] = s1
-                step("인원·연봉 입력 반영(7명)", s1["people"] == "7" and "7명" in s1["rate"] and s1["cost"] == 0,
-                     "people=%s rate=%s cost=%s" % (s1["people"], s1["rate"], s1["cost"]))
-
-                # 시작 → 누적 비용이 0보다 크고 계속 커지는가
-                page.click("#timerBtn")
-                page.wait_for_timeout(1500)
-                t1 = sample()
-                page.wait_for_timeout(1400)
-                t2 = sample()
-                smoke["samples"]["running1"] = t1
-                smoke["samples"]["running2"] = t2
-                step("타이머 시작 상태", t1["state"] == "진행 중" and t1["timerLabel"] == "일시정지",
-                     "state=%s label=%s" % (t1["state"], t1["timerLabel"]))
-                step("누적 비용 0원 초과", t1["cost"] > 0, "cost=%s elapsed=%s" % (t1["cost"], t1["elapsed"]))
-                step("누적 비용 증가", t2["cost"] > t1["cost"], "%s -> %s" % (t1["cost"], t2["cost"]))
-                sec1, sec2 = clock_seconds(t1["elapsed"]), clock_seconds(t2["elapsed"])
-                step("경과 시간 증가", sec1 is not None and sec2 is not None and sec2 > sec1,
-                     "%s -> %s" % (t1["elapsed"], t2["elapsed"]))
-                # 단가가 화면의 '인원·1인 시급'과 맞는가 (경고만: 화면 표기 반올림 여지)
-                m = re.search(r"(\d+)명\s*·\s*1인 시급\s*([\d,]+)원", t2["rate"] or "")
-                if m and sec2:
-                    per_sec = int(m.group(2).replace(",", "")) * int(m.group(1)) / 3600.0
-                    if not (per_sec * sec2 - 3 <= t2["cost"] <= per_sec * (sec2 + 1) + 3):
-                        warnings.append("SMOKE 단가 불일치: %s명·시급 %s원 → %.0f원/s, %s초에 %s원"
-                                        % (m.group(1), m.group(2), per_sec, sec2, t2["cost"]))
-
-                # 일시정지 → 값이 더 늘지 않는가
-                page.click("#timerBtn")
-                page.wait_for_timeout(300)
-                p1 = sample()
-                page.wait_for_timeout(700)
-                p2 = sample()
-                smoke["samples"]["paused"] = p1
-                step("일시정지", p1["state"] == "일시정지" and p1["timerLabel"] == "계속",
-                     "state=%s label=%s" % (p1["state"], p1["timerLabel"]))
-                step("일시정지 중 누적 비용 고정", p2["cost"] == p1["cost"], "%s -> %s" % (p1["cost"], p2["cost"]))
-
-                # 초기화 → 0원 · 00:00 · 대기
-                page.click("#resetCostBtn")
-                page.wait_for_timeout(300)
-                r = sample()
-                smoke["samples"]["reset"] = r
-                step("초기화(0원·00:00·대기)", r["cost"] == 0 and r["elapsed"] == "00:00" and r["state"] == "대기",
-                     "cost=%s elapsed=%s state=%s" % (r["cost"], r["elapsed"], r["state"]))
-                step("초기화 후 버튼 복귀", r["timerLabel"] == "시작", "label=%s" % r["timerLabel"])
-
-                # 프리셋 12명
-                page.click('[data-people="12"]')
-                page.wait_for_timeout(250)
-                c = sample()
-                smoke["samples"]["preset"] = c
-                on = [k for k, v in c["pressed"] if v == "true"]
-                step("프리셋 12명 반영", c["people"] == "12" and "12명" in c["rate"],
-                     "people=%s rate=%s" % (c["people"], c["rate"]))
-                step("프리셋 선택 표시(aria-pressed)", on == ["12"], "pressed=%s" % on)
-                step("프리셋 후에도 0원", c["cost"] == 0, "cost=%s" % c["cost"])
-
-                # 모드 B(내 진짜 시급) 전환 — 두 번째 핵심 화면
-                page.click("#tabWage")
-                page.wait_for_timeout(350)
-                w = page.evaluate(JS_MODE)
-                smoke["samples"]["wage"] = w
-                step("시급 탭 전환", w["wageVisible"] is True and w["costVisible"] is False and w["tabWage"] == "true",
-                     "wage=%s cost=%s" % (w["wageVisible"], w["costVisible"]))
-                real = int(re.sub(r"[^0-9]", "", w["realHourly"] or "") or 0)
-                step("진짜 시급 계산(0원 초과)", real > 0,
-                     "realHourly=%s contractGross=%s diff=%s" % (w["realHourly"], w["contractGross"], w["diffPct"]))
-                step("계약서 대비 차이 표시", (w["diffPct"] or "").endswith("%"), "diff=%s" % w["diffPct"])
-
-                page.click("#tabCost")
-                page.wait_for_timeout(300)
-                back = page.evaluate(JS_MODE)
-                step("비용 탭 복귀", back["costVisible"] is True and back["tabCost"] == "true",
-                     "cost=%s tab=%s" % (back["costVisible"], back["tabCost"]))
-
-                # 공유 링크(#mode=cost&n=…&pay=…&s=1)로 같은 조건 열기 — 이 페이지의
-                # 대표 기능이고, 예전에 부트가 멈추면 조용히 깨지던 자리다.
-                page.goto(base + "#mode=cost&n=9&pay=7000&s=1", wait_until="load", timeout=30000)
-                page.wait_for_timeout(500)
+                # 옛 공유 링크(#mode=cost&n=…&pay=…&s=1)가 해시째 넘어가고 값이 적용되는가
+                page.goto(base + SHARE_HASH, wait_until="commit", timeout=30000)
+                page.wait_for_url(REDIRECT_TARGET + "*", timeout=30000)
+                page.wait_for_load_state("load", timeout=30000)
+                page.wait_for_timeout(600)
+                step("공유 링크 #해시 유지", page.url == REDIRECT_TARGET + SHARE_HASH, page.url)
                 d = sample()
                 smoke["samples"]["deeplink"] = d
-                step("공유 링크 값 적용(9명·7,000만원)",
+                step("새 도구에 공유 링크 값 적용(9명·7,000만원)",
                      d["people"] == "9" and d["pay"] == "7000" and "9명" in (d["rate"] or ""),
                      "people=%s pay=%s rate=%s" % (d["people"], d["pay"], d["rate"]))
-                step("공유 링크 안내 배너", d["linkHint"] is True, "linkHint=%s" % d["linkHint"])
-
-                # 다시 열어도 마지막 설정이 남는가(localStorage)
-                page.click('[data-people="12"]')
-                page.wait_for_timeout(250)
-                page.goto(base, wait_until="load", timeout=30000)
-                page.wait_for_timeout(500)
-                keep = sample()
-                smoke["samples"]["restored"] = keep
-                step("다시 열어도 설정 유지(12명)",
-                     keep["people"] == "12" and "12명" in (keep["rate"] or ""),
-                     "people=%s rate=%s" % (keep["people"], keep["rate"]))
-
-                # 시급 화면 입력 초기화(#resetWageBtn)
-                page.click("#tabWage")
-                page.wait_for_timeout(250)
-                page.fill("#sal", "6000")
-                page.wait_for_timeout(250)
-                page.click("#resetWageBtn")
-                page.wait_for_timeout(300)
-                rw = page.evaluate(JS_MODE)
-                smoke["samples"]["wage_reset"] = rw
-                step("시급 입력 초기화(연봉 4,000만원)", rw["sal"] == "4000",
-                     "sal=%s netHint=%s" % (rw["sal"], rw["netHint"]))
             except Exception as e:
                 smoke["ok"] = False
                 failures.append("SMOKE could not finish (%s)" % short_err(str(e)))
@@ -615,7 +531,7 @@ def run(live=False):
                     failures.append("SMOKE %s — %s" % (st["step"], st["info"]))
             real_smoke_errs = [short_err(x) for x in smoke_errs if not is_noise(x)]
             if real_smoke_errs:
-                failures.append("SMOKE %d console/page error(s): %s" % (len(real_smoke_errs), real_smoke_errs[0]))
+                failures.append("SMOKE %d page error(s): %s" % (len(real_smoke_errs), real_smoke_errs[0]))
             smoke["errors"] = real_smoke_errs
             detail["smoke"] = smoke
             page.close()
@@ -652,7 +568,7 @@ def print_table(rep):
             r["page"], r["views"].get("390", "-"), r["views"].get("320", "-"), r["views"].get("1280", "-"),
             r["errors"], r["scroll"], r["taps"], r["pill"]))
     sm = rep.get("smoke") or {}
-    lines.append("SMOKE calculator     %s (%d/%d steps)" % (
+    lines.append("SMOKE redirect       %s (%d/%d steps)" % (
         "ok" if sm.get("ok") else "FAIL",
         sum(1 for s in sm.get("steps") or [] if s["ok"]), len(sm.get("steps") or [])))
     for st in sm.get("steps") or []:
