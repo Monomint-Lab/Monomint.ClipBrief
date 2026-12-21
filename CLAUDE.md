@@ -109,10 +109,10 @@ git status                         # 남의 변경이 없는지 확인
 
 **파일 지도**
 ```
-index.html        리다이렉트 스텁 (noindex, Monomint.Services/apps/meeting-cost/로 이동, GA4·AdSense 없음)
-privacy.html · terms.html  법적 문서 (v1.0, 2026-12-13) — GA4·AdSense 포함, index 푸터에서 연결
+index.html        리다이렉트 스텁 (noindex, Monomint.Services/apps/meeting-cost/로 이동, GA4·AdSense 없음, description·OG/Twitter·favicon·focus-visible 포함)
+privacy.html · terms.html  법적 문서 (v1.0, 2026-12-13) — GA4·AdSense 포함, index 스텁 하단에서 연결
 assets/legal.css · brand.css  법적 문서 레이아웃·공용 디자인 (Monomint.Tools 사본)
-tools/qa.py       배포 전 검증 (Playwright — 390·320·1280px 법적 문서 2개 + 스텁 표식 STUB_MARKERS + 이동 주소 200)
+tools/qa.py       배포 전 검증 (Playwright — 390·320·1280px 법적 문서 2개 + 스텁 표식 STUB_MARKERS + 스텁 정적 화면·메타 + 이동 주소 200)
 .github/workflows/ci.yml  PR·main push마다 키 유출 검사 → qa.py
 .claude/          Explore(Haiku) 에이전트 · 스킬 2종
 HANDOFF.md        인계 8칸

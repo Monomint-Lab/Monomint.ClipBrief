@@ -47,7 +47,8 @@ body {
   color: var(--mm-mint-ink);
   font-weight: 700;
   border-radius: 0 0 8px 0;
-  z-index: 10;
+  /* above the sticky .mm-top (z-index: 30) so the focused skip link is not hidden behind it */
+  z-index: 40;
   text-decoration: none;
 }
 .skip:focus { left: 0; }
