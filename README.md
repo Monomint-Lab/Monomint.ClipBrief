@@ -2,7 +2,7 @@
 
 > **2026-12-20부터 이 도구는 도구함으로 옮겼습니다 → https://monomint-lab.github.io/Monomint.Services/apps/meeting-cost/**
 > 이 저장소의 `index.html`은 옛 주소를 살려 두는 리다이렉트 스텁입니다(`noindex`, canonical은 새 주소, 공유 링크의 `?…`·`#…`는 그대로 넘김).
-> 같은 오리진이라 저장값(`monomint.clipbrief.v2`)도 이어집니다. `privacy.html`·`terms.html`은 그대로 남깁니다. 아래 설명은 옮기기 전(v2.1.3) 기준입니다.
+> 같은 오리진이라 저장값(`monomint.clipbrief.v2`)도 이어집니다. `privacy.html`·`terms.html`은 그대로 남깁니다. 옮기기 전(v2.1.3) 기능·계산식은 아래에 기록으로 남겨 둡니다.
 
 회의 참석자 수와 연봉(또는 시급)을 넣고 타이머를 누르면, 회의 중에 쌓이는 비용을 1초마다 보여 주는 한 장짜리 도구입니다.
 두 번째 탭에서는 야근·통근·출근 준비 시간까지 넣은 "진짜 시급"을 계약서 시급과 비교합니다.
@@ -21,13 +21,13 @@
 ## 파일
 
 ```
-index.html                 앱 전체 (화면·계산·타이머·환산 문구, KO/EN, GA4, AdSense)
-privacy.html · terms.html  개인정보처리방침·이용약관
-assets/                    법적 문서용 CSS
-tools/qa.py                검사 스크립트 (Playwright, Chromium)
-.github/workflows/ci.yml   PR마다 키 유출 검사 + tools/qa.py 실행
-sitemap.xml · robots.txt
-CLAUDE.md                  팀 작업 규칙
+index.html                 옛 주소 → 새 주소 리다이렉트 스텁 (noindex, canonical·JS 이동·meta refresh·보이는 링크)
+privacy.html · terms.html  개인정보처리방침·이용약관 (v1.0, GA4·AdSense 포함)
+assets/                    법적 문서용 CSS (legal.css · brand.css)
+tools/qa.py                검사 스크립트 (Playwright, Chromium) — 스텁·리다이렉트 스모크·법적 문서 3폭
+.github/workflows/ci.yml   PR·main push마다 키 유출 검사 + tools/qa.py 실행
+sitemap.xml · robots.txt   법적 문서 2개 주소만 등재 (스텁은 noindex라 제외)
+CLAUDE.md                  팀 작업 규칙 · HANDOFF.md 인계
 ```
 
 ## 실행하기
@@ -51,7 +51,7 @@ python3 tools/qa.py --json    # 결과를 JSON으로 출력
 ```
 
 - 종료 코드: `0` 통과, `1` P0 위반(막힘), `2` 검사 자체가 실패(예: Chromium이 없음).
-- 검사 내용: 390·320·1280px에서 가로 넘침과 44px 탭 크기, 헤더 버전 표시, 계산기 조작(인원·연봉 입력, 타이머 시작·일시정지·초기화, 인원 프리셋), 법적 문서의 필수 항목, sitemap 주소.
+- 검사 내용: 스텁 표식 5종·이동 주소 200·리다이렉트 스모크(옛 주소→새 주소, 공유 `#` 유지·값 적용), 스텁 정적 화면과 법적 문서 2개의 390·320·1280px 가로 넘침·44px 탭·텍스트 대비·포커스 표시·모션 감소 설정, 스텁·법적 문서 메타데이터(description·OG/Twitter·canonical·JSON-LD)·내부 앵커·sitemap 주소.
 - 헤더의 버전 표시(`.pill`)를 올리면 `tools/qa.py`의 기대값도 같은 커밋에서 바꿉니다.
 
 CI(`.github/workflows/ci.yml`)는 PR과 `main` 푸시마다 아래 두 가지를 돌립니다.
@@ -59,13 +59,13 @@ CI(`.github/workflows/ci.yml`)는 PR과 `main` 푸시마다 아래 두 가지를
 ```bash
 # 1) 키 유출 검사 (값은 출력하지 않음, 패턴 전체는 ci.yml 참고)
 git grep -IlE -e "$P"
-# 2) 화면·계산 검사
+# 2) 화면·스텁·법적 문서 검사
 python3 tools/qa.py
 ```
 
 ## 계산식
 
-모든 상수는 `index.html` 스크립트 맨 위에 있습니다.
+옮기기 전(v2.1.3) 계산식 기록입니다. 상수는 지금 도구함 `Monomint.Services/apps/meeting-cost/index.html` 스크립트 맨 위에 있습니다.
 
 | 상수 | 값 | 뜻 |
 | --- | --- | --- |

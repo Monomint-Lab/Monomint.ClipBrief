@@ -156,20 +156,76 @@ JS_CONTRAST = r"""
   const opacityOf = el => { let o = 1, n = el; while (n && n.nodeType === 1) { o *= parseFloat(getComputedStyle(n).opacity); n = n.parentElement; } return o; };
   const hasOwnText = el => { for (const n of el.childNodes) if (n.nodeType === 3 && n.textContent.trim()) return true; return false; };
   const out = [];
-  for (const el of document.querySelectorAll('p, .card-note, .field-hint')) {
-    if (!el.innerText || !el.innerText.trim()) continue;
+  for (const el of document.querySelectorAll('body *')) {
+    if (['SCRIPT', 'STYLE', 'NOSCRIPT', 'SVG', 'PATH', 'RECT', 'CIRCLE'].indexOf(el.tagName) >= 0) continue;
     if (!hasOwnText(el)) continue;
     if (el.checkVisibility && !el.checkVisibility({checkOpacity: true, checkVisibilityCSS: true})) continue;
-    const fg0 = parse(getComputedStyle(el).color);
+    const cs = getComputedStyle(el);
+    if (parseFloat(cs.fontSize) === 0) continue;
+    const fg0 = parse(cs.color);
     fg0.a = fg0.a * opacityOf(el);
     let worst = Infinity;
     for (const bg of bgCandidates(el)) {
       const r = ratio(over(fg0, bg), bg);
       if (r < worst) worst = r;
     }
-    if (worst < 4.5) out.push({text: el.innerText.trim().replace(/\s+/g, ' ').slice(0, 34), ratio: Math.round(worst * 100) / 100});
+    const size = parseFloat(cs.fontSize), weight = parseInt(cs.fontWeight) || 400;
+    const large = size >= 24 || (size >= 18.66 && weight >= 700);
+    const need = large ? 3 : 4.5;
+    if (worst < need) out.push({text: el.innerText.trim().replace(/\s+/g, ' ').slice(0, 34), ratio: Math.round(worst * 100) / 100, need: need});
   }
   return out;
+}
+"""
+
+# One-page audit: metadata, headings, ids/anchors, local links, JSON-LD.
+JS_AUDIT = r"""
+() => {
+  const m = s => { const e = document.querySelector(s); return e ? (e.getAttribute('content') || e.getAttribute('href')) : null; };
+  const lds = [...document.querySelectorAll('script[type="application/ld+json"]')];
+  let ld = null, ldOk = true, ldErr = null;
+  if (lds.length) {
+    try { ld = JSON.parse(lds[0].textContent); } catch (e) { ldOk = false; ldErr = String(e); }
+  }
+  const ids = {}, dup = [];
+  for (const e of document.querySelectorAll('[id]')) { if (ids[e.id]) dup.push(e.id); ids[e.id] = 1; }
+  const missingAnchors = [...new Set([...document.querySelectorAll('a[href^="#"]')]
+    .map(a => a.getAttribute('href'))
+    .filter(h => h.length > 1 && !document.getElementById(h.slice(1))))];
+  const localLinks = [...new Set([...document.querySelectorAll('a[href]')]
+    .map(a => a.getAttribute('href'))
+    .filter(h => h && !/^(#|https?:|mailto:|tel:)/i.test(h)))];
+  return {
+    lang: document.documentElement.lang || '',
+    title: document.title,
+    desc: m('meta[name="description"]'),
+    robots: m('meta[name="robots"]'),
+    canonical: m('link[rel="canonical"]'),
+    theme: m('meta[name="theme-color"]'),
+    og: Object.fromEntries([...document.querySelectorAll('meta[property^="og:"]')].map(e => [e.getAttribute('property'), e.getAttribute('content')])),
+    tw: Object.fromEntries([...document.querySelectorAll('meta[name^="twitter:"]')].map(e => [e.getAttribute('name'), e.getAttribute('content')])),
+    icons: document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]').length,
+    h1: document.querySelectorAll('h1').length,
+    dup: dup, missingAnchors: missingAnchors, localLinks: localLinks,
+    ldCount: lds.length, ldOk: ldOk, ldErr: ldErr, ld: ld
+  };
+}
+"""
+
+# After a Tab press: what is focused and is its outline visible and >= 2px?
+JS_FOCUS = r"""
+() => {
+  const e = document.activeElement;
+  if (!e || e === document.body) return null;
+  const cs = getComputedStyle(e);
+  const r = e.getBoundingClientRect();
+  // is the focused control actually on top at its own centre (not covered)?
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const hit = document.elementFromPoint(Math.min(Math.max(cx, 0), window.innerWidth - 1), Math.min(Math.max(cy, 0), window.innerHeight - 1));
+  const covered = !(hit && (hit === e || e.contains(hit) || hit.contains(e)));
+  return {tag: e.tagName.toLowerCase(), cls: typeof e.className === 'string' ? e.className : '',
+          outlineStyle: cs.outlineStyle, outlineWidth: parseFloat(cs.outlineWidth) || 0,
+          covered: covered, hit: hit ? hit.tagName.toLowerCase() + '.' + hit.className : null};
 }
 """
 
@@ -311,7 +367,7 @@ def run(live=False):
     failures = []   # P0
     warnings = []   # P1 / advisory
     rows = []
-    detail = {"pages": [], "http": {}, "smoke": {}}
+    detail = {"pages": [], "http": {}, "smoke": {}, "stub": {}, "meta": {}}
 
     base = LIVE_BASE if live else None
     srv = None
@@ -410,6 +466,15 @@ def run(live=False):
                         pill = page.evaluate(JS_PILL) if width == 390 else None
                         taps = page.evaluate(JS_TAPS) if width in MOBILE else []
                         contrast = page.evaluate(JS_CONTRAST) if width == 390 else []
+                        audit = page.evaluate(JS_AUDIT) if width == 390 else None
+                        focus = None
+                        motion = None
+                        if width == 390:
+                            page.keyboard.press("Tab")
+                            focus = page.evaluate(JS_FOCUS)
+                            page.emulate_media(reduced_motion="reduce")
+                            motion = page.evaluate("getComputedStyle(document.documentElement).scrollBehavior")
+                            page.emulate_media(reduced_motion="no-preference")
                     except Exception as e:
                         failures.append("%s %dpx: could not observe (%s)" % (p["label"], width, short_err(str(e))))
                         page.close()
@@ -417,7 +482,8 @@ def run(live=False):
                         continue
 
                     rec = errors_by_page.setdefault(p["label"], {"errors": [], "noise": [], "scroll": 0,
-                                                                "views": {}, "taps": {}, "pill": None, "contrast": []})
+                                                                "views": {}, "taps": {}, "pill": None, "contrast": [],
+                                                                "audit": None, "focus": None, "motion": None})
                     if status is None or status >= 400:
                         failures.append("%s %dpx: HTTP %s" % (p["label"], width, status))
                     real_errs = [short_err(x) for x in seen if not is_noise(x)]
@@ -440,6 +506,9 @@ def run(live=False):
                     if width == 390:
                         rec["pill"] = pill
                         rec["contrast"] = contrast
+                        rec["audit"] = audit
+                        rec["focus"] = focus
+                        rec["motion"] = motion
                     rec["views"][width] = "ok" if (not real_errs and ok_scroll and status and status < 400) else "FAIL"
                     page.close()
                 ctx.close()
@@ -486,6 +555,160 @@ def run(live=False):
                     "pill_expected": p["pill"],
                     "contrast_warnings": rec["contrast"],
                 })
+
+                # Legal-document metadata, structure, links, focus and motion.
+                audit = rec.get("audit") or {}
+                canonical = LIVE_BASE + p["path"]
+                if audit:
+                    og = audit.get("og") or {}
+                    tw = audit.get("tw") or {}
+                    if audit.get("canonical") != canonical:
+                        failures.append("%s: canonical %s != %s" % (p["label"], audit.get("canonical"), canonical))
+                    if og.get("og:url") != canonical:
+                        failures.append("%s: og:url %s != canonical" % (p["label"], og.get("og:url")))
+                    if not (audit.get("desc") or "").strip():
+                        failures.append("%s: missing meta description" % p["label"])
+                    if not (audit.get("title") or "").strip():
+                        failures.append("%s: empty <title>" % p["label"])
+                    if not (og.get("og:title") and og.get("og:description")):
+                        failures.append("%s: missing og:title/og:description" % p["label"])
+                    if not (tw.get("twitter:card") and tw.get("twitter:title") and tw.get("twitter:description")):
+                        failures.append("%s: missing twitter:card/title/description" % p["label"])
+                    if not (og.get("og:image") and tw.get("twitter:image")):
+                        failures.append("%s: missing og:image / twitter:image" % p["label"])
+                    if audit.get("ldCount") != 1 or not audit.get("ldOk"):
+                        failures.append("%s: JSON-LD invalid (%s)" % (p["label"], audit.get("ldErr") or ("count=%s" % audit.get("ldCount"))))
+                    else:
+                        ld = audit.get("ld") or {}
+                        if ld.get("@id") != canonical or ld.get("url") != canonical:
+                            failures.append("%s: JSON-LD @id/url do not match canonical" % p["label"])
+                    if audit.get("h1") != 1:
+                        failures.append("%s: expected one <h1>, found %s" % (p["label"], audit.get("h1")))
+                    if audit.get("dup"):
+                        failures.append("%s: duplicate id(s): %s" % (p["label"], ", ".join(audit["dup"][:4])))
+                    if audit.get("missingAnchors"):
+                        failures.append("%s: dead #anchor(s): %s" % (p["label"], ", ".join(audit["missingAnchors"][:4])))
+                    for href in audit.get("localLinks") or []:
+                        rel = "index.html" if href in ("./", ".", "/", "./index.html") else href.split("#")[0].split("?")[0]
+                        if rel and not os.path.exists(os.path.join(ROOT, rel)):
+                            failures.append("%s: local link target missing: %s" % (p["label"], href))
+                    focus = rec.get("focus") or {}
+                    if focus.get("outlineStyle") in (None, "none") or (focus.get("outlineWidth") or 0) < 2:
+                        failures.append("%s: no focus-visible outline >= 2px on first Tab stop" % p["label"])
+                    if focus.get("covered"):
+                        failures.append("%s: focused %s is covered by %s" % (p["label"], focus.get("cls") or focus.get("tag"), focus.get("hit")))
+                    if rec.get("motion") != "auto":
+                        failures.append("%s: prefers-reduced-motion scroll-behavior is %r (expected auto)" % (p["label"], rec.get("motion")))
+                    detail["meta"][p["path"]] = {
+                        "title": audit.get("title"), "canonical": audit.get("canonical"), "robots": audit.get("robots"),
+                        "h1": audit.get("h1"), "ldCount": audit.get("ldCount"), "ldOk": audit.get("ldOk"),
+                        "dup": audit.get("dup"), "missingAnchors": audit.get("missingAnchors"),
+                        "localLinks": audit.get("localLinks"), "focus": rec.get("focus"), "motion": rec.get("motion"),
+                    }
+
+            # 3.5 Redirect stub: the page a visitor sees before (or without) the jump.
+            #     Scripts and the meta refresh are stripped in memory only, so the
+            #     same HTML/CSS is measured at all three widths; metadata and the
+            #     first Tab stop are read from the rendered stub too.
+            stub_html = re.sub(r"<script>.*?</script>", "", index_html, flags=re.S)
+            stub_html = re.sub(r'<meta http-equiv="refresh"[^>]*>', "", stub_html)
+            stub = {"views": {}, "errors": 0, "scroll_failures": 0, "taps": 0,
+                    "meta": {}, "focus": None, "contrast": []}
+            stub_audit = None
+            for width, height in VIEWPORTS:
+                sctx = browser.new_context(viewport={"width": width, "height": height}, locale=KO_LOCALE)
+                spage = sctx.new_page()
+                sseen = []
+                spage.on("console", lambda m: sseen.append(m.text) if m.type == "error" else None)
+                spage.on("pageerror", lambda e: sseen.append(str(e)))
+
+                def _stub_route(route, _request=None, _base=base, _html=stub_html):
+                    u = route.request.url
+                    if u == _base or u == _base + "index.html":
+                        route.fulfill(body=_html, content_type="text/html; charset=utf-8")
+                    else:
+                        route.abort()
+
+                spage.route("**/*", _stub_route)
+                try:
+                    spage.goto(base, wait_until="load", timeout=30000)
+                    spage.wait_for_timeout(200)
+                    s_scroll = spage.evaluate(JS_SCROLL)
+                    s_taps = spage.evaluate(JS_TAPS) if width in MOBILE else []
+                    s_contrast = spage.evaluate(JS_CONTRAST) if width == 390 else []
+                    s_audit = spage.evaluate(JS_AUDIT) if width == 390 else None
+                    s_focus = None
+                    if width == 390:
+                        spage.keyboard.press("Tab")
+                        s_focus = spage.evaluate(JS_FOCUS)
+                except Exception as e:
+                    failures.append("/ (stub) %dpx: could not observe (%s)" % (width, short_err(str(e))))
+                    stub["scroll_failures"] += 1
+                    spage.close()
+                    sctx.close()
+                    continue
+
+                real = [short_err(x) for x in sseen if not is_noise(x)]
+                if real:
+                    stub["errors"] += len(real)
+                    failures.append("/ (stub) %dpx: %d console/page error(s): %s" % (width, len(real), real[0]))
+                ok_scroll = s_scroll[0] <= s_scroll[1] + 1
+                if not ok_scroll:
+                    stub["scroll_failures"] += 1
+                    failures.append("/ (stub) %dpx: horizontal scroll %dpx wide in %dpx viewport" % (width, s_scroll[0], width))
+                if width in MOBILE:
+                    stub["taps"] = max(stub["taps"], len(s_taps))
+                    if s_taps:
+                        desc = ", ".join("%s %sx%s%s" % (s["el"], s["w"], s["h"], (' "%s"' % s["text"]) if s["text"] else "")
+                                         for s in s_taps[:4])
+                        warnings.append("tap<44 / (stub) %dpx: %d element(s) - %s" % (width, len(s_taps), desc))
+                if width == 390:
+                    stub_audit = s_audit
+                    stub["focus"] = s_focus
+                    stub["contrast"] = s_contrast
+                    for c in s_contrast[:5]:
+                        warnings.append("contrast / (stub): %.2f:1 \"%s\"" % (c["ratio"], c["text"]))
+                stub["views"][str(width)] = "ok" if (not real and ok_scroll) else "FAIL"
+                spage.close()
+                sctx.close()
+
+            if stub_audit:
+                og = stub_audit.get("og") or {}
+                tw = stub_audit.get("tw") or {}
+                stub["meta"] = {
+                    "title": stub_audit.get("title"), "desc": stub_audit.get("desc"),
+                    "robots": stub_audit.get("robots"), "canonical": stub_audit.get("canonical"),
+                    "theme": stub_audit.get("theme"), "icons": stub_audit.get("icons"),
+                    "h1": stub_audit.get("h1"), "lang": stub_audit.get("lang"), "og": og, "tw": tw,
+                }
+                fmsg = []
+                if stub_audit.get("lang") != "ko": fmsg.append("html lang is not ko")
+                if not (stub_audit.get("title") or "").strip(): fmsg.append("empty <title>")
+                if not (stub_audit.get("desc") or "").strip(): fmsg.append("missing meta description")
+                if stub_audit.get("robots") != "noindex,follow": fmsg.append("robots is not noindex,follow")
+                if stub_audit.get("canonical") != REDIRECT_TARGET: fmsg.append("canonical is not the new tool")
+                if not stub_audit.get("theme"): fmsg.append("missing theme-color")
+                if (stub_audit.get("icons") or 0) < 1: fmsg.append("missing favicon link")
+                if stub_audit.get("h1") != 1: fmsg.append("expected one <h1>, found %s" % stub_audit.get("h1"))
+                if not (og.get("og:title") and og.get("og:description") and og.get("og:url") and og.get("og:type")):
+                    fmsg.append("missing og:title/description/url/type")
+                if og.get("og:url") != LIVE_BASE: fmsg.append("og:url is not the old address")
+                if not (tw.get("twitter:card") and tw.get("twitter:title") and tw.get("twitter:description")):
+                    fmsg.append("missing twitter:card/title/description")
+                if stub_audit.get("dup"): fmsg.append("duplicate id(s): %s" % ", ".join(stub_audit["dup"][:4]))
+                if stub_audit.get("missingAnchors"): fmsg.append("dead #anchor(s): %s" % ", ".join(stub_audit["missingAnchors"][:4]))
+                for href in stub_audit.get("localLinks") or []:
+                    rel = "index.html" if href in ("./", ".", "/", "./index.html") else href.split("#")[0].split("?")[0]
+                    if rel and not os.path.exists(os.path.join(ROOT, rel)):
+                        fmsg.append("local link target missing: %s" % href)
+                s_focus = stub["focus"] or {}
+                if s_focus.get("outlineStyle") in (None, "none") or (s_focus.get("outlineWidth") or 0) < 2:
+                    fmsg.append("no focus-visible outline >= 2px on first Tab stop")
+                if s_focus.get("covered"):
+                    fmsg.append("focused %s is covered by %s" % (s_focus.get("cls") or s_focus.get("tag"), s_focus.get("hit")))
+                for msg in fmsg:
+                    failures.append("/ (stub): %s" % msg)
+            detail["stub"] = stub
 
             # 4. Redirect smoke — the old address (plain, and with a share link)
             #    must land on the new tool, keep the #hash, and the tool must
@@ -552,6 +775,8 @@ def run(live=False):
         "rows": rows,
         "http": detail["http"],
         "pages": detail["pages"],
+        "stub": detail["stub"],
+        "meta": detail["meta"],
         "smoke": detail["smoke"],
         "result": result,
         "fails": failures,
@@ -567,6 +792,11 @@ def print_table(rep):
         lines.append("%-10s %-6s %-6s %-6s %-7s %-7s %-8s %s" % (
             r["page"], r["views"].get("390", "-"), r["views"].get("320", "-"), r["views"].get("1280", "-"),
             r["errors"], r["scroll"], r["taps"], r["pill"]))
+    st = rep.get("stub") or {}
+    if st.get("views"):
+        lines.append("%-10s %-6s %-6s %-6s %-7s %-7s %-8s %s" % (
+            "/ (stub)", st["views"].get("390", "-"), st["views"].get("320", "-"), st["views"].get("1280", "-"),
+            st.get("errors", "?"), st.get("scroll_failures", "?"), st.get("taps", "?"), "-"))
     sm = rep.get("smoke") or {}
     lines.append("SMOKE redirect       %s (%d/%d steps)" % (
         "ok" if sm.get("ok") else "FAIL",
