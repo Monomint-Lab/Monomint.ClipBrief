@@ -105,14 +105,17 @@ git status                         # 남의 변경이 없는지 확인
 
 ## 6. 이 저장소 — `Monomint-Lab/Monomint.ClipBrief`
 
-**무엇:** **"이 회의 얼마짜리?" v2.1.3** — 회의 참석자 수와 시급을 넣고 타이머를 돌리면 회의 중 쌓이는 비용을 실시간으로 보여주는 한 장짜리 도구. 결과 화면은 총액을 일상 단위(커피·회식비·삼각김밥 등)로 환산합니다. 서버·로그인·DB 없음, 입력값은 브라우저 안에만. GitHub Pages `main` 루트 배포, `https://monomint-lab.github.io/Monomint.ClipBrief/`.
+**무엇:** 옛 주소 보존용 **리다이렉트 스텁**. "이 회의 얼마짜리?" 도구 본체는 2026-12-20(#13)에 도구함 `Monomint.Services/apps/meeting-cost/`로 옮겼고, 루트 `index.html`은 noindex·canonical·`location.replace`(`?`·`#` 유지)·meta refresh로 그 주소에 넘깁니다. 기능 수정은 `Monomint.Services`에서 합니다. GitHub Pages `main` 루트 배포, `https://monomint-lab.github.io/Monomint.ClipBrief/`.
 
 **파일 지도**
 ```
-index.html        앱 전체 (화면·계산·타이머·환산 문구, KO/EN, GA4, AdSense)
+index.html        리다이렉트 스텁 (noindex, Monomint.Services/apps/meeting-cost/로 이동, GA4·AdSense 없음)
 privacy.html · terms.html  법적 문서 (v1.0, 2026-12-13) — GA4·AdSense 포함, index 푸터에서 연결
 assets/legal.css · brand.css  법적 문서 레이아웃·공용 디자인 (Monomint.Tools 사본)
-tools/qa.py       배포 전 검증 (Playwright — 390·320·1280px 레이아웃 + 계산기 조작 + 법적 문서)
+tools/qa.py       배포 전 검증 (Playwright — 390·320·1280px 법적 문서 2개 + 스텁 표식 STUB_MARKERS + 이동 주소 200)
+.github/workflows/ci.yml  PR·main push마다 키 유출 검사 → qa.py
+.claude/          Explore(Haiku) 에이전트 · 스킬 2종
+HANDOFF.md        인계 8칸
 sitemap.xml · robots.txt
 ```
 
@@ -122,11 +125,10 @@ python3 tools/qa.py           # 로컬 — exit 0 통과 / 1 P0 위반 / 2 관�
 python3 tools/qa.py --live    # 배포 후 라이브 확인
 python3 tools/qa.py --json    # 결과를 기계용으로 볼 때
 ```
-- 이 저장소에는 **GitHub Actions CI가 없습니다.** 로컬 `tools/qa.py` 결과가 유일한 게이트이므로 통과 결과를 PR 본문과 보고에 적습니다.
+- **GitHub Actions CI**(`.github/workflows/ci.yml`)가 PR·`main` push마다 키 유출 검사와 `python3 tools/qa.py`를 돌립니다. 빨간불이면 머지하지 않고, 로컬·CI 결과를 PR 본문과 보고에 적습니다.
 
 **이 저장소 고유 규칙**
-- **버전 규칙**: `index.html` 헤더의 `.pill` 값(현재 `v2.1.3`)과 `tools/qa.py`의 `PAGES`에 적힌 기대 pill이 같아야 합니다. pill만 올리고 qa.py를 두면 경고가 납니다.
-- **계산·타이머 계약**: 참석자 수 × 시급으로 1초당 비용을 계산하고, 일시정지·초기화·프리셋이 모두 동작해야 합니다. qa.py가 이 조작을 직접 눌러 보므로 깨지면 P0입니다.
+- **스텁 계약**: `index.html`·`privacy.html`·`terms.html`은 지우거나 이름을 바꾸지 않습니다. 스텁 표식(canonical·JS 이동·meta refresh·보이는 링크)과 이동 주소가 `tools/qa.py` `REDIRECT_TARGET`과 같아야 하며 깨지면 P0. 버전 pill은 법적 문서 2개(v1.0)만 `PAGES`에서 검사합니다.
 - **데이터는 브라우저 밖으로 나가지 않습니다.** 입력값은 `localStorage`에만 남기고 서버 전송·외부 API·새 분석 도구를 넣지 않습니다.
-- **광고·추적 코드**: GA4 `G-SLP33NQ8TS`와 AdSense `ca-pub-4329093663684341`이 페이지에 있습니다. 새 스크립트를 넣거나 수집 항목이 늘면 `privacy.html`·`terms.html` 문구를 같은 날 맞춥니다. 두 문서에는 GA4·AdSense·canonical·문의 메일·`by Carpe.diem`과 앱으로 돌아가는 링크가 있어야 하며, `tools/qa.py`의 `LEGAL_MARKERS`가 이를 검사합니다. `sitemap.xml`은 앱과 두 문서 세 주소를 답니다.
+- **광고·추적 코드**: GA4 `G-SLP33NQ8TS`와 AdSense `ca-pub-4329093663684341`은 `privacy.html`·`terms.html`에만 있습니다(스텁 `index.html`엔 없음). 새 스크립트를 넣거나 수집 항목이 늘면 `privacy.html`·`terms.html` 문구를 같은 날 맞춥니다. 두 문서에는 GA4·AdSense·canonical·문의 메일·`by Carpe.diem`과 앱으로 돌아가는 링크가 있어야 하며, `tools/qa.py`의 `LEGAL_MARKERS`가 이를 검사합니다. `sitemap.xml`은 두 문서 두 주소만 답니다(스텁은 noindex라 뺌).
 - **마크업·접근성**: 390·320·1280px에서 가로 스크롤 0·44px 탭을 유지합니다(qa.py가 검사).
