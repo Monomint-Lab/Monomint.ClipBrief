@@ -9,7 +9,7 @@ redirect markers, that a share link (#mode=cost&n=9…) still lands on the new
 tool with the same values, and the two legal documents that stay here.
 
     python3 tools/qa.py           # local: serve this folder over http.server
-    python3 tools/qa.py --live    # https://monomint-lab.github.io/Monomint.ClipBrief/
+    python3 tools/qa.py --live    # https://monomint-lab.github.io/Monomint.Tools-2/
     python3 tools/qa.py --json    # machine-readable summary (result / fails)
 
 Exit codes: 0 = pass, 1 = a P0 violation (blocking), 2 = the observation itself failed.
@@ -29,7 +29,7 @@ import urllib.request
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LIVE_BASE = "https://monomint-lab.github.io/Monomint.ClipBrief/"
+LIVE_BASE = "https://monomint-lab.github.io/Monomint.Tools-2/"
 
 # This container's Chromium sometimes needs a local copy of libnspr4/libnss.
 # Append whichever of these exist; on a normal machine nothing is added.
@@ -52,14 +52,14 @@ LEGAL_MARKERS = (
     ("googletagmanager.com/gtag/js?id=G-SLP33NQ8TS", "GA4 tag"),
     ('name="google-adsense-account" content="ca-pub-4329093663684341"', "AdSense meta"),
     ("pagead2.googlesyndication.com/pagead/js/adsbygoogle.js", "AdSense script"),
-    ('rel="canonical" href="https://monomint-lab.github.io/Monomint.ClipBrief/', "canonical"),
+    ('rel="canonical" href="https://monomint-lab.github.io/Monomint.Tools-2/', "canonical"),
     ("monomint.lab@gmail.com", "contact email"),
     ("by Carpe.diem", "by Carpe.diem credit"),
     ('href="./"', "link back to the app"),
 )
 # The root address is a noindex redirect stub, so it is no longer in the sitemap.
-SITEMAP_PAGES = ("https://monomint-lab.github.io/Monomint.ClipBrief/privacy.html",
-                 "https://monomint-lab.github.io/Monomint.ClipBrief/terms.html")
+SITEMAP_PAGES = ("https://monomint-lab.github.io/Monomint.Tools-2/privacy.html",
+                 "https://monomint-lab.github.io/Monomint.Tools-2/terms.html")
 # Where the old root address must send people. Every marker must stay in index.html.
 REDIRECT_TARGET = "https://monomint-lab.github.io/Monomint.Services/apps/meeting-cost/"
 STUB_MARKERS = (
