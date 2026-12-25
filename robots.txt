@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://monomint-lab.github.io/Monomint.ClipBrief/sitemap.xml
+Sitemap: https://monomint-lab.github.io/Monomint.Tools-2/sitemap.xml
